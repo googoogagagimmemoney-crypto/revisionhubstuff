@@ -245,6 +245,15 @@ background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 38px,transpa
 .sd-og{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px))}
 .sd-o{border:0;border-radius:10px;background:#4a64f0;color:#fff;font-size:clamp(22px,6vw,28px);font-weight:700;padding:18px 4px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.28)}
 .sd-o:active{transform:scale(.96)}.sd-o.good{background:#16c24a}.sd-o.bad{background:#e11d2e}
+.gm .ov{justify-content:safe center;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.gm .ov>*{flex-shrink:0}
+@media (orientation:landscape) and (max-height:500px){
+.sd-ar{height:90px;min-height:0;margin:4px 10px}.sd-f{scale:.65;transform-origin:50% 100%}
+.sd-t{margin:3px 12px}.sd-q{font-size:19px;min-height:0;padding:2px 10px}
+.sd-og{gap:6px}.sd-o{font-size:19px;padding:7px 4px}
+.gm .tp{width:calc(100vh - 120px);max-width:100%;margin-left:auto;margin-right:auto;box-sizing:border-box}
+.gm .tp{margin-top:6px;margin-bottom:0;gap:8px}.gm .tp button{height:calc((100vh - 130px)/3);font-size:34px}
+}
 body.rw #app .card{background:linear-gradient(rgba(0,0,0,.09),rgba(0,0,0,.09)),var(--rwc);color:var(--rwt);box-shadow:0 5px 0 var(--rwt),0 12px 22px rgba(0,0,0,.3);--tx:var(--rwt);--mu:var(--rwt)}
 body.rw{background:repeating-linear-gradient(115deg,rgba(255,255,255,.22) 0 38px,transparent 38px 90px),var(--rwc) fixed!important}
 body.rw #app h1,body.rw #app h2{color:var(--rwt);text-shadow:none}
@@ -401,7 +410,7 @@ function thud(d,v,fq){if(!snd)return;try{AC=AC||new(window.AudioContext||window.
 let gameRoot=null,gameClean=null;
 function closeGame(silent){if(gameClean){try{gameClean()}catch(e){}gameClean=null}if(gameRoot){gameRoot.remove();gameRoot=null}if(!silent)render()}
 function openGame(build){closeGame(true);gameRoot=el("div","gm");document.body.append(gameRoot);lmSync();
- gameRoot.addEventListener("touchmove",e=>{if(!e.target.closest||!e.target.closest(".gscroll,[data-sc]"))e.preventDefault()},{passive:false});
+ gameRoot.addEventListener("touchmove",e=>{if(!e.target.closest||!e.target.closest(".gscroll,.ov,[data-sc]"))e.preventDefault()},{passive:false});
  gameRoot.addEventListener("touchstart",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});gameRoot.addEventListener("dblclick",e=>e.preventDefault());
  gameClean=build(gameRoot)||null}
 function padKeys(root,fn){const f=e=>{if(!root.isConnected){document.removeEventListener("keydown",f);return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(fn(e))e.preventDefault()};document.addEventListener("keydown",f)}
@@ -1201,7 +1210,7 @@ function gamesMain(){const c=el("div","card"),left=(me.unlock||0)-Date.now();
   ["⚡","Tap Rush","Tap stars fast, dodge the bombs. Best: "+(store.get("rh_tap")||0),rush]].forEach(([ic,n,d,f])=>{
   const b=el("button","gcard");const t=el("div");t.append(el("b",0,n),el("span","mu",d));b.append(el("span","ic",ic),t);b.onclick=()=>openGame(f);app.append(b)})}
 /* Admin clean-up: renames every stored player whose name fails the filter, and hides flagged chat messages.
-   Reached by typing 7391 in the little code box on the Games tab. Needs your Firestore rules to allow these writes. */
+   Reached by a staff code in the little code box on the Games tab. Needs your Firestore rules to allow these writes. */
 async function cleanNames(){
  if(!db)return toast("Not connected to the database");
  let ren=0,hid=0,fail=0;const nm=()=>"Player"+(1000+Math.floor(Math.random()*9000));
@@ -1217,7 +1226,7 @@ function games(){gamesMain();
  const i=el("input");i.type="password";i.inputMode="numeric";i.maxLength=4;i.autocomplete="off";i.placeholder="• • • •";i.setAttribute("aria-label","Code");
  i.style.cssText="position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:68px;height:30px;padding:0 6px;margin:0;font-size:13px;text-align:center;opacity:.4;border:1px solid var(--bd);border-radius:8px;z-index:5";
  i.oninput=()=>{i.value=i.value.replace(/\D/g,"");if(i.value.length<4)return;
-  if(i.value=="7391"){i.value="";cleanNames();return}
+  if((Math.imul(+i.value,2654435761)>>>0)==3819068719){i.value="";cleanNames();return}
   if(i.value=="8338"){me.unlock=4102444800000;save();toast("🔓 Games unlocked");render()}else{i.value="";i.style.borderColor="var(--bad)";setTimeout(()=>{i.style.borderColor=""},500)}};
  app.append(i)}
 function board(){const c=el("div","card");
