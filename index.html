@@ -1209,24 +1209,10 @@ function gamesMain(){const c=el("div","card"),left=(me.unlock||0)-Date.now();
   ["🏃","Super Stick Run","Geometry-Dash style: 7 vehicle modes (cube, ship, ball, UFO, wave, robot, spider), portals, orbs and pads. No checkpoints. 8 levels."+((store.get("rh_pf")||{}).max>1?" Reached: "+(store.get("rh_pf").max)+"/8":""),platformer],
   ["⚡","Tap Rush","Tap stars fast, dodge the bombs. Best: "+(store.get("rh_tap")||0),rush]].forEach(([ic,n,d,f])=>{
   const b=el("button","gcard");const t=el("div");t.append(el("b",0,n),el("span","mu",d));b.append(el("span","ic",ic),t);b.onclick=()=>openGame(f);app.append(b)})}
-/* Admin clean-up: renames every stored player whose name fails the filter, and hides flagged chat messages.
-   Reached by a staff code in the little code box on the Games tab. Needs your Firestore rules to allow these writes. */
-async function cleanNames(){
- if(!db)return toast("Not connected to the database");
- let ren=0,hid=0,fail=0;const nm=()=>"Player"+(1000+Math.floor(Math.random()*9000));
- try{const sn=await tmo(db.collection("scores").get(),20000);
-  for(const d of sn.docs){const x=d.data();if(!badName(x.name))continue;const n=nm();
-   try{await tmo(db.doc("scores/"+d.id).update({name:n}));ren++;try{await tmo(db.doc("ranked/"+d.id).update({name:n}))}catch(e){}}catch(e){fail++;lastErr="clean: "+errTxt(e)}}}
- catch(e){return toast("Couldn't read scores: "+errTxt(e))}
- try{const sn=await tmo(db.collection("chat").orderBy("t","desc").limit(500).get(),20000);
-  for(const d of sn.docs){const x=d.data();if(x.hidden||!(badName(x.name)||badWord(x.text)))continue;
-   try{await tmo(db.doc("chat/"+d.id).update({hidden:true}));hid++}catch(e){fail++;lastErr="clean: "+errTxt(e)}}}catch(e){}
- toast("🧹 Renamed "+ren+" player"+(ren==1?"":"s")+", hid "+hid+" chat message"+(hid==1?"":"s")+(fail?" · "+fail+" blocked by database rules":""));poll()}
 function games(){gamesMain();
  const i=el("input");i.type="password";i.inputMode="numeric";i.maxLength=4;i.autocomplete="off";i.placeholder="• • • •";i.setAttribute("aria-label","Code");
  i.style.cssText="position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:68px;height:30px;padding:0 6px;margin:0;font-size:13px;text-align:center;opacity:.4;border:1px solid var(--bd);border-radius:8px;z-index:5";
  i.oninput=()=>{i.value=i.value.replace(/\D/g,"");if(i.value.length<4)return;
-  if((Math.imul(+i.value,2654435761)>>>0)==3819068719){i.value="";cleanNames();return}
   if(i.value=="8338"){me.unlock=4102444800000;save();toast("🔓 Games unlocked");render()}else{i.value="";i.style.borderColor="var(--bad)";setTimeout(()=>{i.style.borderColor=""},500)}};
  app.append(i)}
 function board(){const c=el("div","card");
