@@ -1522,8 +1522,7 @@ function mbattle(root){
   {id:"py",n:"Pythagoras",f:"a² + b² = c²",sym:"△",col:"#2563eb",glow:"#f59e0b",tip:"Balanced, with a counter",base:[["Side Slash",5],["Square Slam",10],["Right Angle",9],["Hypotenuse",12]],awk:[["3-4-5 Rush",5],["c² Crush",11],["Angle Blink",6],["THEOREM",18]]},
   {id:"ci",n:"Circle Area",f:"A = πr²",sym:"◯",col:"#db2777",glow:"#22d3ee",tip:"The bigger the radius, the bigger the hit",base:[["Radius Beam",5],["Circum Spin",7],["Arc Leap",9],["Area Expand",12]],awk:[["Diameter Cut",6],["Orbit",9],["Tangent Dash",6],["πr² NOVA",18]]},
   {id:"gr",n:"Golden Ratio",f:"φ = 1.618…",sym:"φ",col:"#ca8a04",glow:"#a855f7",tip:"Combos and damage boost",base:[["Fibonacci Hits",6],["Spiral Shot",5],["Golden Dash",7],["Ratio Boost",14]],awk:[["Fibonacci Rush",7],["Galaxy Spiral",10],["Phi Blink",6],["GOLDEN SPIRAL",18]]},
-  {id:"fs",n:"Fiction Slayer",f:"fiction ≠ fact",sym:"✗",col:"#20235c",glow:"#a855f7",hair:"#b4aee0",tip:"Violet aura brawler. Deal 150 awakened for FINAL EDITION",base:[["Strike Out",6],["Red Line",11],["Margin Step",8],["Footnotes",7]],awk:[["Proof Rush",7],["Full Stop",11],["Exclamation!",8],["THE END",18]]},
-  {id:"in",n:"Infinity",f:"1/x → ∞",sym:"∞",col:"#0f766e",glow:"#5eead4",hair:"#134e4a",tip:"Blindfolded monk who bends space",base:[["Converge",7],["Diverge",8],["Limit",14],["Asymptote",7]],awk:[["Vector Storm",7],["Collapse",10],["0 ÷ 0",12],["ENDLESS SERIES",18]]}];
+  {id:"fs",n:"Fiction Slayer",f:"fiction ≠ fact",sym:"✗",col:"#20235c",glow:"#a855f7",hair:"#b4aee0",tip:"Violet aura brawler. Deal 150 awakened for FINAL EDITION",base:[["Strike Out",6],["Red Line",11],["Margin Step",8],["Footnotes",7]],awk:[["Proof Rush",7],["Full Stop",11],["Exclamation!",8],["THE END",18]]}];
  const HP=120;
  /* ---- models: boxes in rest pose, turned at the joints ---- */
  const tint=(h,k)=>{const n=parseInt(h.slice(1),16);return"rgb("+[n>>16,n>>8&255,n&255].map(v=>Math.min(255,v*k|0)).join()+")"};
