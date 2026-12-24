@@ -4243,6 +4243,18 @@ function openGame(build){closeGame(true);gameRoot=el("div","gm");document.body.a
  gameRoot.addEventListener("touchstart",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});gameRoot.addEventListener("dblclick",e=>e.preventDefault());
  gameClean=build(gameRoot)||null}
 function padKeys(root,fn){const f=e=>{if(!root.isConnected){document.removeEventListener("keydown",f);return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(fn(e))e.preventDefault()};document.addEventListener("keydown",f)}
+/* shift lock (PC): the mouse turns the camera. o: css, playing(), look(dx,dy), left(on), right(on), wheel(), change(on) */
+function shiftLock(root,cv,o){const pc=window.matchMedia&&matchMedia("(any-pointer:fine)").matches&&!!cv.requestPointerLock,b=el("button","","🔓 SHIFT LOCK");let on=false,sens=store.get("rh_sens")||1;
+ b.style.cssText="position:absolute;z-index:6;width:124px;height:32px;padding:0;margin:0;border-radius:10px;border:2px solid rgba(255,255,255,.6);background:rgba(15,23,42,.8);color:#fff;font-weight:900;font-size:12px;display:none;"+o.css;root.append(b);
+ const toggle=()=>{if(!pc)return;if(on)document.exitPointerLock();else if(o.playing())try{const q=cv.requestPointerLock();q&&q.catch&&q.catch(()=>{})}catch(e){}};b.onclick=()=>{b.blur();toggle()};
+ const L={pointerlockchange(){const v=document.pointerLockElement===cv;if(v==on)return;on=v;b.textContent=on?"🔒 SHIFT LOCK":"🔓 SHIFT LOCK";b.style.borderColor=on?"#22c55e":"rgba(255,255,255,.6)";if(!on){o.left&&o.left(false);o.right&&o.right(false)}o.change&&o.change(on)},
+  keydown(e){if(e.repeat||/^(INPUT|TEXTAREA)$/.test(e.target.tagName||""))return;if(e.key=="Shift")toggle();else if(on&&(e.key=="["||e.key=="]")){sens=Math.max(.3,Math.min(3,Math.round((sens+(e.key=="]"?.1:-.1))*10)/10));store.set("rh_sens",sens);toast("Mouse speed "+sens)}},
+  mousemove(e){if(on&&o.playing()&&Math.abs(e.movementX)<300&&Math.abs(e.movementY)<300)o.look(e.movementX*sens,e.movementY*sens)},
+  mousedown(e){if(!on||!o.playing())return;if(e.button==0)o.left&&o.left(true);if(e.button==2)o.right&&o.right(true)},mouseup(e){if(!on)return;if(e.button==0)o.left&&o.left(false);if(e.button==2)o.right&&o.right(false)},
+  contextmenu(e){if(on)e.preventDefault()}};let wt=0;const wheel=e=>{if(!on)return;e.preventDefault();if(o.wheel&&Date.now()-wt>160){wt=Date.now();o.wheel(e.deltaY)}};
+ for(const k in L)document.addEventListener(k,L[k]);document.addEventListener("wheel",wheel,{passive:false});
+ const iv=setInterval(()=>{const p=pc&&o.playing();b.style.display=p?"":"none";if(on&&!p)document.exitPointerLock()},120);
+ return{get on(){return on},end(){clearInterval(iv);for(const k in L)document.removeEventListener(k,L[k]);document.removeEventListener("wheel",wheel);if(document.pointerLockElement===cv)document.exitPointerLock();b.remove()}}}
 function gbar(title,right){const b=el("div","gbar");const bk=el("button","gback","← Games");bk.onclick=()=>closeGame();b.append(bk,el("b",0,title||""),right||el("span"));return b}
 /* =====================================================================
    RANKED MODE: daily leaderboard (resets 00:00 UTC, using SERVER time so a
@@ -4988,7 +5000,7 @@ function zombies(root){
   const add=(t,c,x,to)=>{const e=el(t,"",x);e.style.cssText=c;(to||o).append(e);return e},card="box-sizing:border-box;width:100%;max-width:440px;flex:none;background:rgba(15,8,25,.85);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px";
   add("h1","font-size:32px;margin:0;text-shadow:0 4px 0 #7f1d1d",title);add("div","white-space:pre-line;font-size:15px",sub);const c=add("div",card+";display:grid;grid-template-columns:repeat(3,1fr)");[["Best round",s.best],["Zombies",s.kills],["Games",s.games]].forEach(([k,v])=>{const d=add("div","","",c);add("div","font-weight:900;font-size:22px;color:#fde047",v,d);add("div","font-size:11px;opacity:.7",k,d)});
   const q=add("div",card+";text-align:left;font-size:13px;line-height:1.6");["🧟 Hold out as long as you can. Every round has more zombies, and round 5, 10, 15... brings the Headteacher.","💰 Hits and headshots earn points. Spend them on doors, wall guns, drinks and upgrades.","🪟 Zombies climb in through the windows. Hold USE to board them up.","❓ Lost Property gives a random weapon. The lab machine upgrades it.","📚 Do the Homework desk once a round for 500 points."].forEach(t=>add("div","margin-bottom:4px",t,q));
-  const b=add("button","margin:0;font-size:20px","▶ "+go);b.className="btn gr";b.disabled=ready<1;const lt=()=>{if(!b.isConnected)return;if(ready<1){b.textContent="Loading "+Math.round(ready*100)+"%";b.style.opacity=.6;setTimeout(lt,80)}else{b.disabled=false;b.style.opacity=1;b.textContent="▶ "+go}};b.onclick=()=>{if(ready>=1)start()};setTimeout(lt);add("div","font-size:12px;opacity:.65","WASD move · arrows or drag look · Space fire · F use · R reload · Q swap · V knife · G grenade · Z aim");root.append(o)}
+  const b=add("button","margin:0;font-size:20px","▶ "+go);b.className="btn gr";b.disabled=ready<1;const lt=()=>{if(!b.isConnected)return;if(ready<1){b.textContent="Loading "+Math.round(ready*100)+"%";b.style.opacity=.6;setTimeout(lt,80)}else{b.disabled=false;b.style.opacity=1;b.textContent="▶ "+go}};b.onclick=()=>{if(ready>=1)start()};setTimeout(lt);add("div","font-size:12px;opacity:.65;white-space:pre-line","PC: press SHIFT to lock the mouse, then click to fire and right-click to aim\nWASD move · arrows or drag look · Space fire · F use · R reload · Q swap · V knife · G grenade · Z aim");root.append(o)}
 
  /* ---------- controls ---------- */
  const ui=el("div");ui.style.cssText=full+"z-index:3;pointer-events:none";root.append(ui);const bot="calc(env(safe-area-inset-bottom,0px) + ";
@@ -5005,11 +5017,12 @@ function zombies(root){
  const kd=e=>{if(state!="play")return;const k=e.key.toLowerCase();keys[k]=1;if(k==" "||k.startsWith("arrow"))e.preventDefault();if(e.repeat)return;if(k=="r")reload();if(k=="q")swap();if(k=="g")nade();if(k=="v")knife();if(k=="z")zoom=!zoom;if(k=="f"&&near&&near.t!="win")use()},ku=e=>keys[e.key.toLowerCase()]=0,blur=()=>{keys={};firing=false;ub.on=0};
  document.addEventListener("keydown",kd);document.addEventListener("keyup",ku);window.addEventListener("blur",blur);
 
+ const sl=shiftLock(root,cv,{css:"left:50%;margin-left:-62px;top:calc(64px + env(safe-area-inset-top,0px))",playing:()=>state=="play",look:(x,y)=>{const s=zoom?.0011:.0024;P.a+=x*s;P.pt=clamp(P.pt-y*s,-.8,.8)},left:v=>firing=v,right:v=>zoom=v,wheel:swap,change:v=>ui.style.opacity=v?.12:1});
  function tick(dt){if(stopT>0){stopT-=dt;dt*=.08}else if(slowT>0){slowT-=dt;dt*=.32}T+=dt;if(state=="play")step(dt);if(state=="menu"){P.a+=dt*.12}P.kick=Math.max(0,P.kick-dt*7);P.hurt=Math.max(0,P.hurt-dt*1.3);P.dir=P.dir.filter(d=>(d.l-=dt)>0);P.ps+=(P.pts-P.ps)*Math.min(1,dt*9);pops=pops.filter(q=>(q.l-=dt*1.25)>0);if(ban&&(ban.t+=dt)>3.4)ban=null;if(edge&&(edge.l-=dt)<=0)edge=null;P.strT-=dt;fovK*=1-Math.min(1,dt*9);hitT-=dt;flashT-=dt;shake=Math.max(0,shake-dt*.6);ub.style.display=state=="play"&&near?"":"none";
   for(const p of fx){p.l-=dt;if(!p.line){if(p.k=="goo"&&p.p[1]<.06&&p.v[1]<-1&&Math.random()<.35){mark([p.p[0],0,p.p[2]],[0,1,0],p.s*3.5,0x3a5a1a,goo);p.l=0}if(p.k=="shell"&&p.p[1]<.03&&!p.hit){p.hit=1}p.v[1]-=p.g*dt;for(let i=0;i<3;i++)p.p[i]+=p.v[i]*dt;if(p.p[1]<p.s/2){p.p[1]=p.s/2;p.v[1]*=-.35;p.v[0]*=.7;p.v[2]*=.7}}}fx=fx.filter(p=>p.l>0);nums=nums.filter(n=>(n.l-=dt)>0);feed=feed.filter(f=>(f.l-=dt)>0)}
  function loop(t){const ms=t-last,dt=Math.min(.04,ms/1000||0);last=t;rdt=dt;if(ready>=1&&ms<400)pace(ms);tick(dt);render();drawHud();raf=requestAnimationFrame(loop)}
  start();state="menu";feed=[];P.x=4;P.z=15.5;P.a=0;menu("🧟 Pupils vs Zombies","The school is closed. Something is still inside.","Survive");buildLevel();raf=requestAnimationFrame(loop);
- return()=>{gone=true;cancelAnimationFrame(raf);state="menu";if(au_)au_.stop();document.removeEventListener("keydown",kd);document.removeEventListener("keyup",ku);window.removeEventListener("blur",blur);pm.dispose();rn.dispose();rn.forceContextLoss()}}
+ return()=>{gone=true;cancelAnimationFrame(raf);state="menu";sl.end();if(au_)au_.stop();document.removeEventListener("keydown",kd);document.removeEventListener("keyup",ku);window.removeEventListener("blur",blur);pm.dispose();rn.dispose();rn.forceContextLoss()}}
 function shooter11(root){
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),TAU=6.2832,N=32,EYE=1.55;
  const hex=c=>[(c>>16&255)/255,(c>>8&255)/255,(c&255)/255];
@@ -5201,7 +5214,7 @@ function shooter11(root){
   pick_("MAP",3,MAPS.map(q=>q.name),mapId,i=>{mapId=i;store.set("rh_fpsmap",i);buildMap(i);preview()},(b,i)=>{const m=MAPS[i];add("div","height:26px;margin-bottom:4px;border-radius:6px;background:linear-gradient("+css(m.sky[0])+","+css(m.sky[1])+" 60%,"+css(m.ground[1])+" 60%)","",b)});
   pick_("STARTING WEAPON",3,WPN.map(q=>q.n),gun0,i=>{gun0=i;store.set("rh_fpsgun",i)},(b,i)=>add("div","height:5px;width:34px;margin:0 auto 4px;border-radius:3px;background:"+css(WPN[i].col),"",b));
   pick_("SKIN",4,SKINS.map(q=>q.n),prof.skin,i=>{const q=SKINS[i];if(!open_(q)){toast(q.rp?"Reach "+q.rp+" RP to unlock":"Win "+q.wins+" matches to unlock");return false}prof.skin=i;store.set("rh_fpsme",prof)},(b,i)=>{const q=SKINS[i];if(!open_(q)){b.style.opacity=.5;add("div","font-size:11px","🔒 "+(q.rp?q.rp+" RP":q.wins+" wins"),b)}add("div","width:22px;height:22px;margin:0 auto 3px;border-radius:5px;background:linear-gradient("+css(q.skin)+" 45%,"+css(q.shirt)+" 45% 75%,"+css(q.legs)+" 75%)","",b)});
-  add("p","margin:0;font-size:12px;opacity:.75","WASD move · drag or arrows look · Space fire · R reload · 1-6/Q swap · Z zoom · E/C jump/dive · G grenade");
+  add("p","margin:0;font-size:12px;opacity:.75","SHIFT locks the mouse (PC): click fire, right-click zoom, wheel swap · WASD move · drag or arrows look · Space fire · R reload · 1-6/Q swap · Z zoom · E/C jump/dive · G grenade");
   const foot=add("div","position:sticky;bottom:0;display:flex;gap:8px;flex:none;box-sizing:border-box;width:100%;max-width:440px;padding:10px 8px 14px;border-radius:14px 14px 0 0;background:rgba(8,12,35,.92)");
   const back=add("button","margin:0;width:auto;min-width:0;flex:1","Back",foot);back.className="btn alt";back.onclick=()=>closeGame();
   const go=add("button","margin:0;width:auto;min-width:0;flex:2;font-size:20px","▶ "+btn,foot);go.className="btn gr";go.onclick=()=>{const n=clean()||"Player";if(badWord(n)||mlBad(n)){toast("Pick a different name tag");return}prof.name=n;store.set("rh_fpsme",prof);name.blur();start()};
@@ -5450,6 +5463,7 @@ function shooter11(root){
   WPN.forEach((q,i)=>rr(px+88+i*11,py+38,8,6,2,i==P.w?"#fff":"rgba(255,255,255,.25)"));text("💣"+P.nades,px+148,py+20,12,"#fff","right");
   feed.slice(-3).forEach((f,i)=>{h.globalAlpha=Math.min(1,f.l);text(f.t,cx,vh*.24+i*24,18,"#fde047","center");h.globalAlpha=1})}
 
+ const sl=shiftLock(root,cv,{css:"left:50%;margin-left:-62px;top:calc(64px + env(safe-area-inset-top,0px))",playing:()=>state=="play",look:(x,y)=>look(x*.36,y*.42),left:v=>firing=v,right:v=>zoom=v,wheel:d=>swap((P.w+(d<0?WPN.length-1:1))%WPN.length),change:v=>ui.style.opacity=v?.12:1});
  function tick(dt){T+=dt;if(state=="play"){step(dt)}
   if(P){P.kick=Math.max(0,P.kick-dt*7);P.hurt=Math.max(0,P.hurt-dt*1.6);P.dmgDir=P.dmgDir.filter(d=>(d.l-=dt)>0)}
   hitT-=dt;flashT-=dt;shake=Math.max(0,shake-dt*.6);
@@ -5457,7 +5471,7 @@ function shooter11(root){
   fx=fx.filter(p=>p.l>0);nums=nums.filter(n=>(n.l-=dt)>0);feed=feed.filter(f=>(f.l-=dt)>0)}
  function loop(t){const dt=Math.min(.04,(t-last)/1000||0);last=t;tick(dt);render();drawHud(dt);raf=requestAnimationFrame(loop)}
  buildMap(mapId);preview();panel("1vs11 LOBBY","Everyone fights everyone. Pick a mode and go.","Start");raf=requestAnimationFrame(loop);
- return()=>{cancelAnimationFrame(raf);state="menu";document.removeEventListener("keydown",kd);document.removeEventListener("keyup",ku);window.removeEventListener("blur",blur);const x=gl.getExtension("WEBGL_lose_context");x&&x.loseContext()}}
+ return()=>{cancelAnimationFrame(raf);state="menu";sl.end();document.removeEventListener("keydown",kd);document.removeEventListener("keyup",ku);window.removeEventListener("blur",blur);const x=gl.getExtension("WEBGL_lose_context");x&&x.loseContext()}}
 function shapes3d(root){root.append(gbar("3D Shapes"));
  const ring=(y,r,n,o)=>Array.from({length:n},(_,i)=>{const a=i/n*6.2832+(o||0);return[r*Math.cos(a),y,r*Math.sin(a)]});
  const prism=(n,r,h,o)=>{const t=ring(-h,r,n,o),b=ring(h,r,n,o);return[t,[...b].reverse(),...t.map((p,i)=>{const j=(i+1)%n;return[p,t[j],b[j],b[i]]})]};
@@ -6034,7 +6048,7 @@ function mbattle(root){
    b.onclick=()=>{if(lk){toast("Get "+need+" KOs to unlock");return}worn=worn.includes(id)?worn.filter(k=>k!=id):[...worn,id];store.set("rh_mbg2",worn);b.style.borderColor=worn.includes(id)?"#fde047":"transparent"}});
   pick_("CONTROLS",2,2,easy?0:1,(b,i)=>add("div","",i?"Pro (timing)":"Easy (one-tap moves)",b),i=>{easy=i?0:1;store.set("rh_mbe",easy)});
   pick_("DUMMY",3,5,dm,(b,i)=>add("div","",["Idle","Moves","Attacks","Blocks","Fights back"][i],b),i=>{dm=i});
-  add("div","font-size:12px;opacity:.75;text-align:center;white-space:pre-line","5 hits = full combo. Hold Jump to launch, keep holding to dropkick, let go to slam.\nPause, then Jump + hit for an air combo.\nStick back on hit 3 = uppercut. 💥 BREAK escapes a combo.\nKeys: WASD · J · Space · 1-4 · G · F block · E break · Q dash · L lock");
+  add("div","font-size:12px;opacity:.75;text-align:center;white-space:pre-line","5 hits = full combo. Hold Jump to launch, keep holding to dropkick, let go to slam.\nPause, then Jump + hit for an air combo.\nStick back on hit 3 = uppercut. 💥 BREAK escapes a combo.\nPC: SHIFT locks the mouse. Click = punch, right-click = block.\nKeys: WASD · J · Space · 1-4 · G · F block · E break · Q dash · L lock");
   const foot=add("div","position:sticky;bottom:0;display:flex;gap:8px;flex:none;box-sizing:border-box;width:100%;max-width:440px;padding:10px 8px 14px;border-radius:14px 14px 0 0;background:rgba(8,12,35,.94)");
   const bk=add("button","margin:0;width:auto;min-width:0;flex:1","Back",foot);bk.className="btn alt";bk.onclick=()=>closeGame();
   const go=add("button","margin:0;width:auto;min-width:0;flex:2;font-size:20px","▶ Practice",foot);go.className="btn gr";go.onclick=()=>play();
@@ -6201,7 +6215,7 @@ runT=Math.max(0,runT-dt);perfT=Math.max(0,perfT-dt);fx.forEach(f=>{if(f.type=="o
    let jx=joy.x+(keys.d?1:0)-(keys.a?1:0),jy=-joy.y+(keys.w?1:0)-(keys.s?1:0);const m=Math.hypot(jx,jy);if(m>1){jx/=m;jy/=m}
    const mx=jy*Math.sin(yaw)+jx*Math.cos(yaw),mz=jy*Math.cos(yaw)-jx*Math.sin(yaw),busy=cool>0||P.stun>0,s=P.stun>0||P.down>0?0:busy?1.5:P.block?3:awake>0?11.5:8.5;
    P.block=(holdB||keys.f)&&P.stun<=0&&P.down<=0&&P.y<=0&&cool<=0;if(P.block){stam-=16*dt;if(stam<=0)guardBreak(P)}else stam=Math.min(100,stam+24*dt);stam=Math.max(0,stam);
-   P.x+=mx*s*dt;P.z+=mz*s*dt;if(Math.hypot(mx,mz)>.1){P.walk+=dt*11;if(!busy)P.yaw=Math.atan2(mx,mz)}else P.walk=0;
+   P.x+=mx*s*dt;P.z+=mz*s*dt;if(Math.hypot(mx,mz)>.1){P.walk+=dt*11;if(!busy&&!sl.on)P.yaw=Math.atan2(mx,mz)}else P.walk=0;if(sl.on&&!busy)P.yaw=yaw;
    for(const o of[P,...E]){["swing","hurt","stun","calm","iframe","dcd","bcd"].forEach(k=>o[k]=Math.max(0,o[k]-dt));
     o.x+=o.vx*dt;o.z+=o.vz*dt;const k=Math.pow(o.y>0&&o.down>0?.25:.002,dt);o.vx*=k;o.vz*=k;
     o.vy-=(air&&o.y>0?14:30)*dt;o.y+=o.vy*dt;if(o.y<=0){if(o.slam){o.slam=false;ring(o.x,.1,o.z,3.4);shake=.4;beep(60,.35,"sawtooth",.1)}o.y=0;o.vy=0;if(o.down>0){o.down-=dt;if(o.down<=0){o.down=0;o.iframe=.5}}}
@@ -6298,11 +6312,12 @@ runT=Math.max(0,runT-dt);perfT=Math.max(0,perfT-dt);fx.forEach(f=>{if(f.type=="o
   const kn=el("div");kn.style.cssText="position:absolute;left:33px;top:33px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.85);pointer-events:none";st.append(kn);root.append(st);
   const jm=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left-55)/40,y=(e.clientY-r.top-55)/40;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy.x=x;joy.y=y;kn.style.transform="translate("+x*35+"px,"+y*35+"px)"};
   st.onpointerdown=e=>{e.preventDefault();joy.id=e.pointerId;st.setPointerCapture(e.pointerId);jm(e)};st.onpointermove=e=>{if(e.pointerId==joy.id)jm(e)};st.onpointerup=st.onpointercancel=e=>{if(e.pointerId!=joy.id)return;joy={id:null,x:0,y:0};kn.style.transform=""};
-  cv.onpointerdown=e=>{if(e.pointerType=="mouse"&&e.button==0)attack();cam.id=e.pointerId;cam.x=e.clientX;cv.setPointerCapture(e.pointerId)};
+  cv.onpointerdown=e=>{if(e.pointerType=="mouse"&&e.button==0)attack();cam.id=e.pointerId;cam.x=e.clientX;if(!document.pointerLockElement)cv.setPointerCapture(e.pointerId)};
   cv.onpointermove=e=>{if(e.pointerId!=cam.id)return;if(!lock)yaw+=(e.clientX-cam.x)*.008;cam.x=e.clientX};cv.onpointerup=cv.onpointercancel=()=>cam.id=null;
   const kd=e=>{const k=e.key.toLowerCase(),dn=e.type=="keydown";keys[k]=dn;if(dn&&!e.repeat){if(k=="j")attack();if(k==" ")jump();if(k=="l")toggle();if(k=="q")dash();if(k=="g")awaken();if(k=="e")brk();if("1234".includes(k))cast(+k-1)}if(k==" "||k.startsWith("arrow"))e.preventDefault()};
+  let was=false;const sl=shiftLock(root,cv,{css:"left:124px;top:calc(env(safe-area-inset-top,0px) + 121px)",playing:()=>cv.isConnected,look:x=>{yaw+=x*.0028},left:v=>holdA=v,right:v=>holdB=v,change:v=>{if(v){was=lock;if(lock)toggle()}else if(was&&!lock)toggle()}});
   const blur=()=>{keys={};holdA=holdJ=holdB=false};
-  addEventListener("keydown",kd);addEventListener("keyup",kd);addEventListener("blur",blur);off=()=>{store.set("rh_mbs",sv);removeEventListener("keydown",kd);removeEventListener("keyup",kd);removeEventListener("blur",blur)};
+  addEventListener("keydown",kd);addEventListener("keyup",kd);addEventListener("blur",blur);off=()=>{sl.end();store.set("rh_mbs",sv);removeEventListener("keydown",kd);removeEventListener("keyup",kd);removeEventListener("blur",blur)};
   const loop=t=>{const dt=clamp((t-last)/1000,0,.04);last=t;if(stop>0)stop-=dt;else step(dt);draw();hud();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
  menu();return stop}
 function rush(root){
