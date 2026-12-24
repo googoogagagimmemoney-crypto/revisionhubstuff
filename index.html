@@ -1629,7 +1629,7 @@ function mbattle(root){
   const o=el("div","ov");o.dataset.sc=1;o.style.cssText="top:calc(54px + env(safe-area-inset-top,0px));overflow-y:auto;touch-action:pan-y;justify-content:safe center;gap:10px;padding:10px 12px 0;background:linear-gradient(#1a0b2e,#3b0764)";
   const add=(tag,css,t,to)=>{const e=el(tag,"",t);e.style.cssText=css;(to||o).append(e);return e},card="box-sizing:border-box;width:100%;max-width:440px;flex:none;background:rgba(10,16,45,.82);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px";
   add("h1","font-size:28px;margin:0;text-shadow:0 4px 0 #7e22ce","⚔️ Maths Battlegrounds");
-  add("div","font-size:14px;font-weight:900;color:#fde047;transform:rotate(-2deg)","goku solos 🗣️🔥");
+  add("div","font-size:14px;font-weight:900;color:#fde047;transform:rotate(-2deg)","goku solos tho 🗣️🔥");
   const top=add("div",card+";display:grid;grid-template-columns:repeat(3,1fr);text-align:center");
   [["KOs",st.kos],["Best combo dmg",st.best],["Total damage",Math.round(st.dmg)]].forEach(([k,v])=>{const d=add("div","","",top);add("div","font-weight:900;font-size:20px;color:#fde047",v,d);add("div","font-size:11px;opacity:.7",k,d)});
   const pv=add("canvas","width:240px;height:230px;flex:none"),name=add("div","font-weight:900;font-size:18px"),tip=add("div","font-size:13px;opacity:.8");
