@@ -4287,7 +4287,7 @@ const now=()=>Date.now()+srvOff;
 const dayKey=o=>new Date(now()-(o||0)*864e5).toISOString().slice(0,10);
 const errTxt=e=>e&&(e.code||e.message)?String(e.code||e.message):(e&&e.type=="error"?"script-blocked":"unknown error");
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms||10000))]);
-let rkQ=Promise.resolve();
+let srvOk=0,rkQ=Promise.resolve();
 /* score of a ranked doc for a given day (also reads the old single-day format) */
 function rkDay(x,day){if(x.days&&x.days[day]>0)return x.days[day];if(x.day==day&&x.score>0)return x.score;if(x.pday==day&&x.pscore>0)return x.pscore;return 0}
 function rkPrune(days){const o={};[dayKey(),dayKey(1),dayKey(2)].forEach(d=>{if(days&&days[d]>0)o[d]=days[d]});return o}
@@ -4327,7 +4327,7 @@ async function poll(){if(!db)return;
  try{const sn=await tmo(db.collection("ranked").limit(1000).get());if(!fromCache(sn))setRk(sn)}catch(e){rkRdErr=1}
  refresh()}
 /* the server's clock, from the HTTP Date header, so every player agrees which day it is */
-async function syncClock(){try{const r=await tmo(fetch(location.href.split("#")[0],{method:"HEAD",cache:"no-store"}),6000),d=Date.parse(r.headers.get("date")||"");if(d)srvOff=d-Date.now()}catch(e){}}
+async function syncClock(){try{const r=await tmo(fetch(location.href.split("#")[0],{method:"HEAD",cache:"no-store"}),6000),d=Date.parse(r.headers.get("date")||"");if(d){srvOff=d-Date.now();srvOk=1}}catch(e){}}
 function rkStat(){const r=rkLoc(),day=dayKey(),mine=r.days[day]||0,cl=rkRows.find(x=>x.id==uid);
  if(!db)return["⚠️ Offline: this board only shows you.","var(--bad)",0];
  if(r.dirty||rkErr)return["⚠️ Your latest score isn't saved online yet.","var(--bad)",1];
@@ -4494,7 +4494,7 @@ document.addEventListener("touchmove",ev=>{if(ev.touches.length>1&&gameRoot)ev.p
 /* ---- log in from any device: usernames are published (salted hash only) so they can be found again ---- */
 const acKey=n=>String(n||"").trim().toLowerCase().replace(/[^a-z0-9 _.-]/g,"_").slice(0,40);
 function pubAcct(){if(!db||!uid||!authRec||!authRec.hash||!authRec.name)return;const r=db.doc("accounts/"+acKey(authRec.name));
- tmo(r.get()).then(d=>{if(!d.exists||d.data().uid==uid||d.data().hash==authRec.hash)return r.set({name:authRec.name,salt:authRec.salt,hash:authRec.hash,uid,t:Date.now()})}).catch(()=>{})}
+ tmo(r.get()).then(d=>{if(!d.exists||d.data().uid==uid||d.data().hash==authRec.hash)return r.set({name:authRec.name,salt:authRec.salt,hash:authRec.hash,uid,t:now()})}).catch(()=>{})}
 function meFrom(x){return{name:x.name,year:x.year||7,xp:x.xp||0,correct:x.correct||0,answered:x.answered||0,progress:x.progress||0,unlock:x.unlock||0,av:x.av||undefined,q:x.q||undefined,sug:x.sug||undefined,t:Date.now()}}
 async function cloudLogin(n,pw,msg){
  if(!db||!uid){msg.textContent="Can't reach the server right now. Check your connection and try again, or use the account on this device.";return false}
@@ -4505,14 +4505,24 @@ async function cloudLogin(n,pw,msg){
   authRec={name:a.name,salt:a.salt,hash:a.hash,t:Date.now()};store.set("rh_auth",authRec);
   me=sc?meFrom(sc):{name:a.name,year:7,xp:0,correct:0,answered:0,progress:0,unlock:0};store.set("rh_me",me);
   try{await db.doc("data/users/"+uid+"/profile").set(authRec)}catch(e){}
-  db.doc("accounts/"+k).set({name:a.name,salt:a.salt,hash:a.hash,uid,t:Date.now()}).catch(()=>{});return true}
+  db.doc("accounts/"+k).set({name:a.name,salt:a.salt,hash:a.hash,uid,t:now()}).catch(()=>{});return true}
  /* no login record: maybe an account from an older version that is only on the leaderboard */
  const row=rows.find(r=>acKey(r.name)==k&&r.id!=uid);
  if(row){if(pw.length<4){msg.textContent="\""+row.name+"\" is from an older version and has no saved password. Type a new password (4+ characters) to claim it.";return false}
   const salt=String(Math.random()).slice(2)+Date.now();authRec={name:row.name,salt,hash:await H(pw,salt),t:Date.now()};store.set("rh_auth",authRec);
   me=meFrom(row);store.set("rh_me",me);try{await db.doc("data/users/"+uid+"/profile").set(authRec)}catch(e){}
-  db.doc("accounts/"+k).set({name:row.name,salt,hash:authRec.hash,uid,t:Date.now()}).catch(()=>{});return true}
+  db.doc("accounts/"+k).set({name:row.name,salt,hash:authRec.hash,uid,t:now()}).catch(()=>{});return true}
  msg.textContent="No account called \""+n+"\" found.";return false}
+/* accounts nobody has logged in to for 30 days are deleted, with their data. Any player's visit does the clean-up, once a day, using the server's clock */
+const IDLE=30*864e5,wipeDev=()=>{try{Object.keys(localStorage).filter(k=>k.indexOf("rh_")==0).forEach(k=>localStorage.removeItem(k))}catch(e){}};
+async function dropUser(id,name){const del=p=>tmo(db.doc(p).delete()),r=db.doc("accounts/"+acKey(name)),mine=id==uid;
+ try{const a=await tmo(r.get()),x=a.exists&&a.data();if(x){if(x.uid==id&&(mine||(x.t||now())<now()-IDLE))await tmo(r.delete());else if(!mine)return false}}catch(e){if(!mine)throw e}   /* the login record goes first: if that is refused, nothing else is touched */
+ let ms=[];try{ms=(await tmo(db.collection("chat").where("uid","==",id).get())).docs}catch(e){}
+ await Promise.all([...ms.map(x=>"chat/"+x.id),"ranked/"+id,"data/users/"+id+"/profile","data/users/"+id+"/groups"].map(p=>del(p).catch(()=>{})));
+ await del("scores/"+id);return true}
+async function sweep(){const d=dayKey();if(!db||!uid||!srvOk||store.get("rh_swp")==d)return;
+ try{const sn=await tmo(db.collection("scores").where("updated","<",now()-IDLE).orderBy("updated").limit(10).get());store.set("rh_swp",d);
+  for(const x of sn.docs)if(x.id!=uid)try{await dropUser(x.id,x.data().name)}catch(e){}}catch(e){}}
 /* same-name rows from other devices/old versions: take the best progress, then remove the stale rows so no duplicate shows */
 async function adoptBest(){if(!me||!me.name)return;const k=acKey(me.name);let o=rows.filter(r=>acKey(r.name)==k&&r.id!=uid);
  if(db){try{const sn=await tmo(db.collection("scores").where("name","==",me.name).get());sn.docs.forEach(x=>{if(x.id!=uid&&!o.some(r=>r.id==x.id))o.push({id:x.id,...x.data()})})}catch(e){}}
@@ -8865,11 +8875,11 @@ function chat(){const c=el("div","card");c.append(el("h2",0,"💬 Chat"),el("div
    list.append(r)});if(!ms.length)list.append(el("div","mu","No messages yet. Say hi!"));
   if(stick){list.scrollTop=list.scrollHeight;list.dataset.s=1}},e=>{st.textContent="Chat unavailable ("+errTxt(e)+")"})}
 function privFoot(){const d=el("div","mu");d.style.cssText="margin:18px 0 8px;text-align:center;font-size:12px";
- d.append(document.createTextNode("We store your username, year group, scores and chat messages (public to other players). Don't share personal info. "));
+ d.append(document.createTextNode("We store your username, year group, scores and chat messages (public to other players). Don't share personal info. Accounts not logged in to for 30 days are deleted. "));
  const b=el("button","","Delete my data");b.style.cssText="padding:4px 10px;font-size:12px;margin-top:6px";
  b.onclick=async()=>{if(!confirm("Delete your account, scores and chat messages from this device and the leaderboard? This can't be undone."))return;
-  try{if(db&&uid){const ms=await tmo(db.collection("chat").where("uid","==",uid).get());await Promise.all([...ms.docs.map(x=>db.doc("chat/"+x.id).delete()),db.doc("scores/"+uid).delete(),db.doc("ranked/"+uid).delete(),db.doc("data/users/"+uid+"/profile").delete()].map(p=>p.catch(()=>{})))}}catch(e){}
-  try{Object.keys(localStorage).filter(k=>k.indexOf("rh_")==0).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+  try{if(db&&uid){await dropUser(uid,me.name)}}catch(e){}
+  wipeDev();location.reload()};
  d.append(document.createElement("br"),b);app.append(d)}
 /* ---------- past papers: AQA links + practice papers ---------- */
 const PSUBJ={Maths:{n:"GCSE Maths",c:"8300",u:"mathematics/gcse/mathematics-8300",from:2017,nov:1},
@@ -9093,27 +9103,29 @@ syncClock().then(()=>{lastDay=dayKey();rkVer++;if(authed&&!sess&&!gameRoot&&tab!
 const hadAuth=!!authRec,hadMe=!!me;
 (async()=>{try{
  let bk=null;try{bk=await initBackend()}catch(e){bootErr=errTxt(e);lastErr=bootErr;return}if(!bk){bootErr="no connection settings";return}uid=bk.uid;db=bk.db;
+ let gone=0;
  /* 1) reconcile the score record: whichever copy was changed most recently wins */
  try{const snap=await tmo(db.doc("scores/"+uid).get());
   if(snap.exists){const x=snap.data();
    const localNewer=me&&((me.t||0)>(x.updated||0)||(!me.t&&me.name!==x.name));
    if(!me||!localNewer){me={name:x.name,year:x.year,xp:x.xp,correct:x.correct||0,answered:x.answered||0,progress:x.progress||0,unlock:x.unlock||0,av:x.av||(me&&me.av)||undefined,q:x.q||undefined,t:x.updated||0};store.set("rh_me",me)}
    else dirty=true}
+  else if(me&&me.t&&authRec&&now()-me.t>IDLE){gone=1;me=authRec=null;wipeDev();["profile","groups"].forEach(k=>db.doc("data/users/"+uid+"/"+k).delete().catch(()=>{}));toast("You were away for over 30 days, so this account was cleared")}
   else if(me)dirty=true}catch(e){lbErr=1;lastErr="score: "+errTxt(e)}
  /* 2) reconcile the private login record the same way */
- try{const pr=await tmo(db.doc("data/users/"+uid+"/profile").get());
+ if(!gone)try{const pr=await tmo(db.doc("data/users/"+uid+"/profile").get());
   if(pr.exists){const a=pr.data();if(!authRec||(a.t||0)>(authRec.t||0)){authRec=a;store.set("rh_auth",a)}else db.doc("data/users/"+uid+"/profile").set(authRec).catch(()=>{})}
   else if(authRec)db.doc("data/users/"+uid+"/profile").set(authRec).catch(()=>{})}catch(e){}
  pubAcct();
- try{const g=await tmo(db.doc("data/users/"+uid+"/groups").get());if(g.exists){const l=gcList();((g.data()||{}).list||[]).forEach(x=>{if(x&&x.code&&!l.some(y=>y.code==x.code))l.push({code:x.code,name:x.name})});store.set("rh_groups",l)}}catch(e){}
+ if(!gone)try{const g=await tmo(db.doc("data/users/"+uid+"/groups").get());if(g.exists){const l=gcList();((g.data()||{}).list||[]).forEach(x=>{if(x&&x.code&&!l.some(y=>y.code==x.code))l.push({code:x.code,name:x.name})});store.set("rh_groups",l)}}catch(e){}
  /* 3) push anything that could not be saved earlier */
  if(dirty&&me)await save();
  if(rkLoc().dirty&&me)rkPush();
  /* 4) live boards (plus a 30s poll below in case the live connection is blocked) */
  db.collection("scores").orderBy("xp","desc").limit(200).onSnapshot(sn=>{rows=sn.docs.map(x=>({id:x.id,...x.data()}));if(!fromCache(sn)){lbLive=true;lbRdErr=0}refresh()},e=>{lbRdErr=1;lastErr="read scores: "+errTxt(e)});
  db.collection("ranked").limit(1000).onSnapshot(sn=>{if(!fromCache(sn))setRk(sn)},e=>{rkRdErr=1;lastErr="read ranked: "+errTxt(e)});
- poll();
-}catch(e){lbRdErr=1}finally{bootDone=true;if(!sess&&!gameRoot){if(authed){if(tab!="games")render()}else if((!hadAuth&&authRec)||(!hadMe&&me&&!authRec))if(![...document.querySelectorAll("#app input")].some(i=>i.value))render()}}})();
+ poll();setTimeout(sweep,6000);
+}catch(e){lbRdErr=1}finally{bootDone=true;if(!sess&&!gameRoot){if(authed){if(tab!="games")render()}else if(!hadMe!=!me||(!hadAuth&&authRec)||(!hadMe&&me&&!authRec))if(![...document.querySelectorAll("#app input")].some(i=>i.value))render()}}})();
 /* housekeeping: new-day rollover, retry anything unsaved, refresh boards, re-check the clock */
 setInterval(()=>{const d=dayKey();if(lastDay&&d!=lastDay){lastDay=d;rkVer++;if(authed&&!sess&&!gameRoot&&tab!="games")render()}lastDay=d;
  if(db&&me){if(dirty)save();if(rkLoc().dirty)rkPush();poll()}},30000);
