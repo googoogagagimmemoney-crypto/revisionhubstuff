@@ -283,6 +283,25 @@ canvas.pcv{width:100%;height:240px;background:#fff;border:2px dashed var(--bd);b
 img.pdw{max-width:100%;border:1px solid var(--bd);border-radius:10px;background:#fff;display:block;margin:6px 0}
 
 .pyr summary{padding:6px 0}.prow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:4px 0}
+/* ---------- PC layout: menu on the left, the page on the right ---------- */
+#app .dvb{display:block;width:100%;margin:14px 0;padding:22px 16px;font-size:22px}
+.dvs{display:block;margin:14px auto 0;padding:6px 12px;font-size:12px}
+@media(min-width:800px){
+body.pc #app{max-width:760px}
+body.pc.hs #app{max-width:none;padding:22px calc(28px + max(0px,(100% - 1310px)/2)) 60px calc(318px + max(0px,(100% - 1310px)/2))}
+body.pc #app>.side{position:fixed;left:0;top:0;bottom:0;width:290px;margin:0;border-radius:0;overflow-y:auto;overflow-x:hidden;padding:38px 18px 78px;animation:none;z-index:4}
+.pc .side .top{flex-wrap:wrap;gap:12px}.pc .side .top>div:last-child{text-align:left!important}
+.pc.pm .side .tabs{flex-direction:column;overflow:visible;gap:9px;margin:16px 0}
+#app .side .tabs button{flex:none;width:100%;text-align:left;padding:10px 16px;font-size:15px}
+.pc #app>.gcard:has(+.card){width:calc(100% - 12px);min-height:0}
+.pc .side .hero{padding:26px 10px}#app .side .hero h1{font-size:28px}
+.pc .side .mu{margin:8px 0}
+.pc #app .grid{grid-template-columns:repeat(3,1fr);gap:14px}
+.pc #app>.gcard{display:inline-flex;width:calc(50% - 12px);margin:8px 6px;min-height:96px;vertical-align:top}
+.pc #app .q{font-size:28px;margin:10px 0 22px}.pc.qz #app>.card:not(.side){padding:28px}
+.pc #app .opt{display:inline-block;vertical-align:top;width:calc(50% - 16px);margin:8px;min-height:68px;font-size:20px}
+.pc .ppq{font-size:22px}.pc .chat{max-height:62vh}
+}
 </style>
 </head>
 <body>
@@ -4490,13 +4509,21 @@ function examCard(){const key="rh_ex_"+uid,list=(store.get(key)||[]).slice().sor
  const name=el("input"),date=el("input"),add=el("button",0,"Add exam"),row=el("div");name.placeholder="Exam name";name.dataset.ex=date.dataset.ex=1;name.type="text";name.style.flex="1 1 140px";date.style.cssText="background:#140d52;color:#fff;-webkit-text-fill-color:#fff;color-scheme:dark;border:2px solid #4c63ff;border-radius:4px;padding:11px;font-size:16px;min-height:46px;flex:1 1 140px;min-width:0;margin:8px 0";name.value=exDraft.n;date.value=exDraft.d;name.oninput=()=>exDraft.n=name.value;date.oninput=date.onchange=()=>exDraft.d=date.value;name.maxLength=30;date.type="date";date.setAttribute("aria-label","Exam date");row.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px";
  add.onclick=()=>{if(!date.value||day(date.value)<today)return toast("Pick today or a future date");const item={n:name.value.trim()||"Exam",d:date.value};exDraft={n:"",d:""};put([...list,item])};
  row.append(name,date,add);bx.append(row);app.append(bx)}
-function render(){if(gameRoot)return;if(tab=="learn"&&authed&&!sess&&document.activeElement&&document.activeElement.dataset.ex)return;lmSync();clearInterval(gt);if(chatUnsub&&(tab!="chat"||!authed)){chatUnsub();chatUnsub=null}app.innerHTML="";document.body.dataset.s=authed?(sess?sess.tp.s:subj):"Maths";{const w=authed&&me?rwMap()[uid||"me"]:null;document.body.style.setProperty("--bg",w?w.b+"33":"");document.body.classList.toggle("rw",!!(w&&tab=="profile"));if(w){document.body.style.setProperty("--rwc",w.b);document.body.style.setProperty("--rwt",w.c)}}if(!authed)return loginPage();if(me&&badName(me.name))return renamePage();if(sess)return quiz();if(pp)return ppView();
- const top=el("div","top");const h=el("div");h.append(el("h1",0,"RevisionHub"),hiEl());const L=el("div","hdl");L.append(avEl(me.av,44,rwMap()[uid||"me"]),h);
+/* PC or phone: asked once, kept on this device. On PC the menu (or the quiz info) sits in a panel on the left */
+let dev=store.get("rh_dev"),sideY=0;if(dev!="pc"&&dev!="phone")dev=null;
+function setDev(v){dev=v;store.set("rh_dev",v);sideY=0;render();scrollTo(0,0)}
+function mkSide(){const d=el("div","card side");document.body.classList.add("hs");app.append(d);return d}
+function devBtn(){const b=el("button","dvs",dev=="pc"?"📱 Switch to phone layout":"💻 Switch to PC layout");b.onclick=()=>setDev(dev=="pc"?"phone":"pc");return b}
+function askDev(){const c=el("div","card"),h=el("h1",0,"Are you on a PC or a phone?");c.style.textAlign="center";c.append(h);
+ [["pc","💻 PC or laptop"],["phone","📱 Phone or tablet"]].forEach(([k,l])=>{const b=el("button","dvb"+(k=="pc"?" p":""),l);b.onclick=()=>setDev(k);c.append(b)});
+ c.append(el("div","mu","You can change this later at the bottom of your Profile."));app.append(c)}
+function render(){if(gameRoot)return;if(tab=="learn"&&authed&&!sess&&document.activeElement&&document.activeElement.dataset.ex)return;lmSync();clearInterval(gt);if(chatUnsub&&(tab!="chat"||!authed)){chatUnsub();chatUnsub=null}app.innerHTML="";document.body.dataset.s=authed?(sess?sess.tp.s:subj):"Maths";{const w=authed&&me?rwMap()[uid||"me"]:null;document.body.style.setProperty("--bg",w?w.b+"33":"");document.body.classList.toggle("rw",!!(w&&tab=="profile"));if(w){document.body.style.setProperty("--rwc",w.b);document.body.style.setProperty("--rwt",w.c)}}{const k=document.body.classList;k.toggle("pc",dev=="pc");k.toggle("qz",!!(authed&&sess));k.toggle("pm",!!(authed&&!sess&&!pp));k.remove("hs")}if(!dev)return askDev();if(!authed)return loginPage();if(me&&badName(me.name))return renamePage();if(sess)return quiz();if(pp)return ppView();
+ const sd=dev=="pc"?mkSide():app,top=el("div","top");const h=el("div");h.append(el("h1",0,"RevisionHub"),hiEl());const L=el("div","hdl");L.append(avEl(me.av,44,rwMap()[uid||"me"]),h);
  const r=el("div");r.style.textAlign="right";const lo=el("button","","Log out");lo.style.cssText="padding:4px 10px;margin-left:8px;font-size:13px";lo.onclick=()=>{authed=false;sess=null;render()};
  const sb=el("button","",musOn?"🎵":"🔇");sb.title=musOn?"Turn music off":"Turn music on";sb.style.cssText="padding:4px 9px;margin-left:8px;font-size:13px";sb.onclick=()=>{musOn=!musOn;store.set("rh_music",musOn);sb.textContent=musOn?"🎵":"🔇";sb.title=musOn?"Turn music off":"Turn music on";lmSync()};
- r.append(el("span","pill","Lv "+lvl(me.xp)+" · "+me.xp+" XP"),sb,lo);top.append(L,r);app.append(top);
- const tabs=el("div","tabs");[["learn","Learn"],["board","XP Board"],["ranked","🏆 Ranked"],["games","🎮 Games"],["profile","👤 Profile"],["chat","💬 Chat"],["papers","📄 Papers"],["ideas","💡 Ideas"]].forEach(([k,l])=>{const b=el("button",tab==k?"on":"",l);b.onclick=()=>{tab=k;render()};tabs.append(b)});app.append(tabs);app.append(admBox());
- tab=="learn"?(sess||examCard(),learn()):tab=="board"?board():tab=="ranked"?ranked():tab=="profile"?(profile(),privFoot()):tab=="chat"?chat():tab=="papers"?papers():tab=="ideas"?ideas():games()}
+ r.append(el("span","pill","Lv "+lvl(me.xp)+" · "+me.xp+" XP"),sb,lo);top.append(L,r);sd.append(top);
+ const tabs=el("div","tabs");[["learn","Learn"],["board","XP Board"],["ranked","🏆 Ranked"],["games","🎮 Games"],["profile","👤 Profile"],["chat","💬 Chat"],["papers","📄 Papers"],["ideas","💡 Ideas"]].forEach(([k,l])=>{const b=el("button",tab==k?"on":"",l);b.onclick=()=>{tab=k;render()};tabs.append(b)});sd.append(tabs);if(sd!=app){sd.append(devBtn());sd.scrollTop=sideY;sd.onscroll=()=>sideY=sd.scrollTop}app.append(admBox());
+ tab=="learn"?(sess||examCard(),learn()):tab=="board"?board():tab=="ranked"?ranked():tab=="profile"?(profile(),dev=="pc"||app.append(devBtn()),privFoot()):tab=="chat"?chat():tab=="papers"?papers():tab=="ideas"?ideas():games()}
   ;
 /* ---------- suggestions box. Anyone can send; the 4-digit admin code (top-left box) only lets you READ and delete them. It changes nothing else. ---------- */
 let adminOn=false,sgLast=0;
@@ -4591,7 +4618,7 @@ function loginPage(){const legacy=!!(me&&me.name&&!authRec);   /* progress saved
  if(!authRec&&!modeSet)mode="new";
  const top=el("div","top");top.append(el("span"));
  {const cb=el("button","",mode=="login"?"Create account":"Log in");cb.onclick=()=>{modeSet=1;mode=mode=="login"?"new":"login";render()};top.append(cb)}
- app.append(top);const hero=el("div","hero");hero.append(el("div","em","📚"),el("h1",0,"RevisionHub"),el("div",0,"Maths & Science revision for Years 7 to 11"));app.append(hero);const c=el("div","card");c.append(el("h2",0,mode=="login"?"Welcome back":"Create your account"));if(legacy&&mode=="new")c.append(el("div","mu","Found saved progress for "+me.name+" on this device. Make a password to keep it."));
+ app.append(top);const hero=el("div","hero");hero.append(el("div","em","📚"),el("h1",0,"RevisionHub"),el("div",0,"Maths & Science revision for Years 7 to 11"));if(dev=="pc")mkSide().append(hero,devBtn());else app.append(hero);const c=el("div","card");c.append(el("h2",0,mode=="login"?"Welcome back":"Create your account"));if(legacy&&mode=="new")c.append(el("div","mu","Found saved progress for "+me.name+" on this device. Make a password to keep it."));
  const u=el("input");u.type="text";u.placeholder="Username";u.maxLength=18;u.autocapitalize="none";u.autocomplete="username";const p=el("input");p.type="password";p.placeholder=mode=="login"?"Password":"Password (4+ characters)";p.autocomplete=mode=="login"?"current-password":"new-password";if(legacy&&mode=="new")u.value=me.name;const pw=el("div");pw.style.cssText="position:relative;margin-bottom:12px";p.style.paddingRight="48px";p.style.width="100%";p.style.boxSizing="border-box";const ey=el("button","");ey.type="button";ey.setAttribute("aria-label","Show password");const EYE='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/>',EYE0=EYE+'</svg>',EYE1=EYE+'<path d="M3 3l18 18"/></svg>';ey.innerHTML=EYE0;ey.style.cssText="position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0;padding:6px;width:36px;height:36px;min-width:0;background:none;border:0;box-shadow:none;border-radius:8px;color:#c7d2fe;display:flex;align-items:center;justify-content:center";ey.onclick=()=>{const sh=p.type=="password";p.type=sh?"text":"password";ey.innerHTML=sh?EYE1:EYE0;ey.style.color=sh?"#fde047":"#c7d2fe"};pw.append(p,ey);c.append(u,pw);
  let y=legacy&&me.year>=7&&me.year<=11?me.year:7;if(mode=="new"){const yr=el("div","yrs");const bs=[7,8,9,10,11].map(v=>{const b=el("button",v==y?"on":"","Year "+v);b.onclick=()=>{y=v;bs.forEach(x=>x.classList.remove("on"));b.classList.add("on")};yr.append(b);return b});c.append(yr)}
  const msg=el("div","fb");msg.style.color="var(--bad)";const go=el("button","p w",mode=="login"?"Log in":"Create account");go.style.marginTop="12px";
@@ -5838,15 +5865,15 @@ function learn(){const c=el("div","card");c.append(el("b",0,"Your year"));const 
   const g=el("div","grid");
   TOPICS.filter(x=>x.s==s&&avail(x,me.year).length).forEach(tp=>{const b=el("button","topic");b.append(el("b",0,tp.n),el("span","mu","10 new questions"));b.onclick=()=>{sess={tp,i:0,ok:0,xp:0,q:makeQ(tp,me.year),done:false,streak:0,lives:3,tut:true};render()};g.append(b)});app.append(g)});
  const st=el("div","mu","Answered "+me.answered+" · Correct "+me.correct+(me.answered?" ("+Math.round(100*me.correct/me.answered)+"%)":""));st.style.margin="16px 0";app.append(st)}
-function quiz(){const s=sess;const c=el("div","card");
- if(s.tut){c.append(el("h2",0,"📖 Quick lesson: "+s.tp.n),el("div","mu","Read these tips, then you get 3 hearts. Wrong answers cost a heart. Question 10 is a BOSS worth double XP!"));
+function quiz(){const s=sess;const c=el("div","card"),sd=dev=="pc"?mkSide():c;
+ if(s.tut){sd.append(el("h2",0,"📖 Quick lesson: "+s.tp.n),el("div","mu","Read these tips, then you get 3 hearts. Wrong answers cost a heart. Question 10 is a BOSS worth double XP!"));
   avail(s.tp,me.year).forEach(k=>{const d=el("div","card hint");d.append(el("b",0,TUT[k][0]),el("div",0,TUT[k][1]));c.append(d)});
   const b=el("button","p w","Start! ❤️❤️❤️");b.onclick=()=>{s.tut=false;render()};c.append(b);app.append(c);return}
- if(s.i>=10){if(!s.qd){s.qd=1;if(s.lives>0)qAdd("sess",1);save()}c.append(el("h1",0,s.lives<=0?"💔 Out of hearts":"🏆 Session complete"),el("p",0,"You got "+s.ok+" right and earned "+s.xp+" XP."));
+ if(s.i>=10){if(!s.qd){s.qd=1;if(s.lives>0)qAdd("sess",1);save()}sd.append(el("h1",0,s.lives<=0?"💔 Out of hearts":"🏆 Session complete"));c.append(el("p",0,"You got "+s.ok+" right and earned "+s.xp+" XP."));
   const b=el("button","p w","Back to topics");b.onclick=async()=>{sess=null;await save();render()};c.append(b);app.append(c);return}
  const boss=s.i==9,top=el("div","top");const hr=el("span",0,"❤️".repeat(Math.max(s.lives,0))+"🖤".repeat(3-Math.max(s.lives,0)));
  top.append(hr,el("span","pill",s.xp+" XP"));const bar=el("div","bar"),pi=el("i");pi.style.width=s.i*10+"%";bar.append(pi);
- c.append(top,bar,el("div","mu",(boss?"👹 BOSS QUESTION (double XP)":s.tp.n+" · "+(s.i+1)+"/10")+(s.streak>1?"  🔥"+s.streak:"")),el("div","q",s.q.q));
+ sd.append(top,bar,el("div","mu",(boss?"👹 BOSS QUESTION (double XP)":s.tp.n+" · "+(s.i+1)+"/10")+(s.streak>1?"  🔥"+s.streak:"")));c.append(el("div","q",s.q.q));
  const hint=el("div","card hint");hint.style.display="none";const tu=TUT[s.q.k];hint.append(el("b",0,"💡 "+tu[0]),el("div",0,tu[1]));
  const hb=el("button","w","💡 Show tutorial");hb.onclick=()=>{hint.style.display="block"};
  const fb=el("div","fb");const nxt=el("button","p w","Next");nxt.style.display="none";
@@ -5861,7 +5888,7 @@ function quiz(){const s=sess;const c=el("div","card");
   const chk=el("button","p w","Check");const run=()=>{if(s.done)return;const v=numIn(inp.value),say=m=>{fb.textContent=m;fb.style.color="var(--bad)"};if(isNaN(v))return say("Type a number first.");const df=Math.abs(v-s.q.a),good=df<=s.q.tol+1e-9;
    if(!good&&s.q.tol&&!s.q.nr&&df<=(s.q.tol>.03?.15:.02)){s.q.nr=1;return say("So close! Check your rounding and try once more.")}finish(good,"Not quite. The answer is "+(Number.isInteger(s.q.a)?s.q.a:s.q.a.toFixed(s.q.tol>.03?1:2)));inp.disabled=true;chk.style.display="none"};
   chk.onclick=run;inp.onkeydown=e=>{if(e.key=="Enter")run()};c.append(chk);setTimeout(()=>inp.focus(),50)}
- c.append(hb,hint,fb,nxt);const q=el("button","w","Quit session");q.style.marginTop="10px";q.onclick=async()=>{sess=null;await save();render()};c.append(q);app.append(c)}
+ sd.append(hb,hint);c.append(fb,nxt);const q=el("button","w","Quit session");q.style.marginTop="10px";q.onclick=async()=>{sess=null;await save();render()};sd.append(q);app.append(c)}
 function gamesMain(){const c=el("div","card"),left=(me.unlock||0)-Date.now();
  {const b=el("button","gcard"),t=el("div");t.append(el("b",0,"The RevisionHub clip"),el("span","mu","Tap to watch. Best with the sound on."));b.append(el("span","ic","🎬"),t);b.onclick=()=>openGame(showreel);app.append(b)}
  if(left<=0){c.append(el("b",0,"🔒 Games locked"),el("div","mu","Answer "+(UNLOCK_AT-(me.progress||0))+" more questions to unlock games for 12 hours."));const b=el("div","bar"),i=el("i");i.style.width=(me.progress||0)*100/UNLOCK_AT+"%";b.append(i);c.append(b);app.append(c);return}
@@ -9949,10 +9976,10 @@ function ppCanvas(host,qi){const tools=el("div","ptools"),cv=document.createElem
  const up=()=>{if(!drawing)return;drawing=false;if(!er)pp.inked[qi]=true;try{pp.draw[qi]=cv.toDataURL()}catch(x){}};
  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("pointerleave",up)}
 function ppView(){if(pp.done)return ppResult();
- const n=pp.qs.length,i=pp.i,Q=pp.qs[i],c=el("div","card"),top=el("div","top");
+ const n=pp.qs.length,i=pp.i,Q=pp.qs[i],c=el("div","card"),sd=dev=="pc"?mkSide():c,top=el("div","top");
  const ex=el("button","","✕ Exit");ex.onclick=()=>{if(confirm("Leave this paper? Your answers will be lost.")){pp=null;tab="papers";render()}};
- top.append(el("b",0,pp.sub+" · Question "+(i+1)+" of "+n),el("span","pill",Q.l.length+" mark"+(Q.l.length>1?"s":"")));c.append(top);
- const bar=el("div","bar"),bi=el("i");bi.style.width=(i*100/n)+"%";bar.append(bi);c.append(bar,el("div","ppq",Q.q));
+ top.append(el("b",0,pp.sub+" · Question "+(i+1)+" of "+n),el("span","pill",Q.l.length+" mark"+(Q.l.length>1?"s":"")));sd.append(top);
+ const bar=el("div","bar"),bi=el("i");bi.style.width=(i*100/n)+"%";bar.append(bi);sd.append(bar);c.append(el("div","ppq",Q.q));
  c.append(el("b",0,"✍️ Working (optional)"),el("div","mu","Draw or write your working here. It is not auto-marked; you compare it with the mark scheme at the end."));
  ppCanvas(c,i);
  const lab=el("b",0,"⌨️ Final answer (type it, required)");lab.style.cssText="display:block;margin-top:12px";
@@ -9963,9 +9990,9 @@ function ppView(){if(pp.done)return ppResult();
  nx.onclick=()=>{if(!String(pp.ans[i]||"").trim()){msg.textContent="Type your final answer in the box first (type \"skip\" if you can't do it).";inp.focus();return}
   ppSaveDraw();pp.undo=[];if(last){pp.tick=pp.qs.map((q,qi)=>q.l.map(l=>l[2]?ppMatch(l[2],pp.ans[qi]):false));pp.done=true}else pp.i++;render();scrollTo(0,0)};
  inp.onkeydown=e=>{if(e.key=="Enter")nx.click()};
- nav.append(bk,nx);c.append(lab,inp,msg,nav);const w=el("div");w.append(ex);app.append(c,w)}
+ nav.append(bk,nx);c.append(lab,inp,msg,nav);const w=el("div");w.append(ex);app.append(c);(sd==c?app:sd).append(w)}
 function ppResult(){const n=pp.qs.length,tot=ppTotal(pp.qs),sc=()=>pp.tick.reduce((t,a)=>t+a.filter(Boolean).length,0);
- const c=el("div","card"),big=el("h2",0),pc=el("div","mu"),upd=()=>{const s=sc(),pct=Math.round(s*100/tot);big.textContent="🎯 "+s+" / "+tot+" marks ("+pct+"%)";pc.textContent=pct>=80?"Excellent work!":pct>=55?"Good effort. Check the marks you missed below.":"Keep practising. Read each mark scheme and try the question again."};
+ const c=dev=="pc"?mkSide():el("div","card"),big=el("h2",0),pc=el("div","mu"),upd=()=>{const s=sc(),pct=Math.round(s*100/tot);big.textContent="🎯 "+s+" / "+tot+" marks ("+pct+"%)";pc.textContent=pct>=80?"Excellent work!":pct>=55?"Good effort. Check the marks you missed below.":"Keep practising. Read each mark scheme and try the question again."};
  c.append(big,pc,el("div","mu","Answer marks (A) were checked automatically from what you typed. Method marks (M) are for you to tick by comparing your working with the scheme. Wrongly marked? Tick or untick any line."));app.append(c);upd();
  pp.qs.forEach((Q,qi)=>{const k=el("div","card");k.append(el("b",0,"Question "+(qi+1)),el("div","ppq",Q.q),el("div",0,"Your answer: "+(pp.ans[qi]||"(none)")));
   if(pp.inked[qi]&&pp.draw[qi]){const im=document.createElement("img");im.src=pp.draw[qi];im.className="pdw";im.alt="Your working";k.append(el("div","mu","Your working:"),im)}
@@ -9973,7 +10000,7 @@ function ppResult(){const n=pp.qs.length,tot=ppTotal(pp.qs),sc=()=>pp.tick.reduc
   Q.l.forEach((l,li)=>{const r=el("label","pms"),cb=document.createElement("input");cb.type="checkbox";cb.checked=pp.tick[qi][li];cb.onchange=()=>{pp.tick[qi][li]=cb.checked;upd()};
    r.append(cb,el("span",0,l[0]+"1 · "+l[1]+(l[2]?"  (auto-marked)":"")));ms.append(r)});
   ms.append(el("div","mu","Model answer: "+Q.ans));k.append(ms);app.append(k)});
- const cl=el("button","p w","Claim XP and finish");cl.onclick=()=>{if(pp.claimed)return;pp.claimed=true;const s=sc();addXP(s);save();toast("+"+s+" XP");pp=null;tab="papers";render();scrollTo(0,0)};app.append(cl)}
+ const cl=el("button","p w","Claim XP and finish");cl.onclick=()=>{if(pp.claimed)return;pp.claimed=true;const s=sc();addXP(s);save();toast("+"+s+" XP");pp=null;tab="papers";render();scrollTo(0,0)};(dev=="pc"?c:app).append(cl)}
 
 /* ---------- boot ---------- */
 /* ---------- group chat: private groups joined with a 6-character code, panel at the bottom-left ---------- */
