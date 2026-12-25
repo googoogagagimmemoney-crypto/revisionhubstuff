@@ -191,10 +191,11 @@ background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 38px,transpa
 #app button.p,#app .tabs .on,#app .yrs .on,#app .seg .on{background:var(--pr);color:var(--prt);box-shadow:0 4px 0 #c9a800,0 7px 10px rgba(0,0,0,.3)}
 #app button.p:active,#app .tabs .on:active{box-shadow:0 0 0 #c9a800}
 #app button:disabled{filter:grayscale(.8) brightness(.8);opacity:.7;box-shadow:none}
-#app input[type=text],#app input[type=password]{background:#140d52;color:#fff;border:2px solid #4c63ff;border-radius:4px;font-style:italic;font-family:Nunito,sans-serif;font-weight:800}
+#app input:not([type]),#app input[type=text],#app input[type=password]{background:#140d52;color:#fff;border:2px solid #4c63ff;border-radius:4px;font-style:italic;font-family:Nunito,sans-serif;font-weight:800}
 #app input::placeholder{color:#8f9bff}
 #app .tabs{gap:8px;margin:14px 0}
 #app .tabs button{font-size:13px;padding:10px 0}
+#app .it2>span:not(.av){color:var(--ink)}
 #app .opt{margin:10px 0;padding:14px 16px;font-size:18px;text-align:left;text-transform:none;font-style:normal;transform:skewX(-4deg)}
 #app .opt:active{transform:skewX(-4deg) translateY(4px)}
 #app .ok{background:var(--ok)!important;color:#05341a!important;box-shadow:0 4px 0 #0f8f46!important}
@@ -250,6 +251,7 @@ background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 38px,transpa
 .sd-og{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px))}
 .sd-o{border:0;border-radius:10px;background:#4a64f0;color:#fff;font-size:clamp(22px,6vw,28px);font-weight:700;padding:18px 4px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.28)}
 .sd-o:active{transform:scale(.96)}.sd-o.good{background:#16c24a}.sd-o.bad{background:#e11d2e}
+.gm input:not([type=range]),.gm select,.gm textarea{color:#14213d;background:#fff}
 .gm .ov{justify-content:safe center;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .gm .ov>*{flex-shrink:0}
 @media (orientation:landscape) and (max-height:500px){
@@ -7928,7 +7930,7 @@ function chess(root){
  const pack=()=>({b:s.b.map(p=>p||".").join(""),t:s.t,c:s.c,e:s.e,last});
  const unpack=d=>{s={b:[...d.b].map(p=>p=="."?"":p),t:d.t,c:d.c,e:d.e};last=d.last;sel=-1;tg=[]};
  function online(msg){matchOff();leave();root.innerHTML="";root.append(gbar("Online Chess"));const c=el("div","gscroll");c.style.top="calc(54px + env(safe-area-inset-top,0px))";c.style.textAlign="center";
-  const h=el("button","btn","Create a game"),i=el("input"),j=el("button","btn alt","Join with code"),m=el("p","",msg||"");i.placeholder="4-digit code";i.inputMode="numeric";i.maxLength=4;h.onclick=()=>start(null,m);j.onclick=()=>{if(/^\d{4}$/.test(i.value))start(i.value,m);else m.textContent="Enter the 4-digit code."};c.append(h,i,j,m);root.append(c)}
+  const h=el("button","btn","Create a game"),i=el("input"),j=el("button","btn alt","Join with code"),m=el("p","",msg||"");i.placeholder="4-digit code";i.inputMode="numeric";i.maxLength=4;i.style.cssText="color:#14213d;background:#fff;text-align:center;font-size:20px;font-weight:800;padding:12px;margin:10px auto;border:0;border-radius:12px;width:200px;display:block";h.onclick=()=>start(null,m);j.onclick=()=>{if(/^\d{4}$/.test(i.value))start(i.value,m);else m.textContent="Enter the 4-digit code."};c.append(h,i,j,m);root.append(c)}
  async function start(code,m){if(!db||!uid){m.textContent="Not connected yet. Try again in a moment.";return}m.textContent="Connecting…";
   try{const join=!!code;if(!join)code=String(1000+Math.floor(Math.random()*9000));const ref=db.collection("chess").doc(code),snap=await ref.get(),old=snap.exists?snap.data():null,stale=!old||Date.now()-old.at>36e5;
    lv=-2;s={b:CH_START.slice(),t:"w",c:"KQkq",e:-1};last=[-1,-1];sel=-1;tg=[];over=false;busy=false;
