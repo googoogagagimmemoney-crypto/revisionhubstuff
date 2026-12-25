@@ -6761,7 +6761,7 @@ function mbattle(root){
    if(d>2.6||front<.3||Math.abs(D.y-P.y)>(lad?3.5:2.2)||D.down>0||D.iframe>0){beep(420,.04,"sine",.03);P.vx+=sx*4;P.vz+=sz*4;cool=Math.max(cool,last5?.6:.45);if(last5){combo=0;chain=0}return}
    if(D.block){if(!last5){if(rv&&(D.read=="p"||D.read=="t"||D.seen)&&Math.random()<.15+.75*sk){D.gd=0;D.seen=0;P.stun=.7;chain=combo=0;buf=null;P.vx-=sx*7;P.vz-=sz*7;ring(D.x,D.y+1.2,D.z,2);num(D,"PARRY");beep(1000,.12,"square",.06);D.n=0;D.wait=0;D.wind=.18;return}num(D,"BLOCKED");beep(900,.05,"sine",.05);D.vx+=sx*4;D.vz+=sz*4;P.vx+=sx*3;P.vz+=sz*3;return}hurtM();guardBreak(D);combo=0;chain=0;return}
    hurtM();D.n=0;D.wind=0;D.calm=3;D.hurt=.18;D.stun=.55;gain(4.5);shake=.1;stop=last5?.14:.045+combo*.008;cancel=true;if(KT=="fs"){const w=.5+combo*.09,q=[D.x-sx*.35,D.y+1.35,D.z-sz*.35],sd=Math.random()*99;fx.push({type:"star",x:q[0],y:q[1],z:q[2],r:last5?1.9:w,cols:["#fb923c","#fde047","#fff"],sd,t:0,life:last5?.26:.16},{type:"ink",x:q[0],y:q[1],z:q[2],r:last5?1.7:w*.9,n:last5?9:4,sd,t:0,life:.18});if(last5)fx.push({type:"dome",x:q[0],y:q[1],z:q[2],r:2.6,sd,t:0,life:.35})}if(!last5){sfxHit(.22+combo*.1,combo);ring(D.x-sx*.3,D.y+1.35,D.z-sz*.3,.55+combo*.12)}
-   if((mode==4||rv)&&D.bcd<=0&&D.hits>=3&&Math.random()<(rv?.08+.2*sk:.3))return breakAway(D,P);
+   if((mode==4||rv)&&D.bcd<=0&&D.hits>=3&&Math.random()<(rv?.08+.2*sk:ffa?.04+.2*lv_():.3))return breakAway(D,P);
    if(lad){air=true;D.vy=P.vy=Math.max(2,Math.min(9,(6-D.y)*3));D.stun=1;ring(D.x,D.y+.5,D.z,1.6);num(D,"LADDER");return}
    if(upper){D.vy=13;D.stun=.9;air=true;ring(D.x,.1,D.z,2.4);num(D,"UPPERCUT");return}
    if(!last5){P.vx+=sx*5;P.vz+=sz*5;D.vx+=sx*5;D.vz+=sz*5;
@@ -6771,7 +6771,7 @@ function mbattle(root){
    else if(air){D.vy=-24;D.vx=D.vz=0;D.down=1.3;D.slam=true;num(D,"DOWNSLAM")}
    else{D.vx=sx*18;D.vz=sz*18;D.vy=6;D.down=1.1;ring(D.x,D.y+1,D.z,1.8)}
    sfxHit(1,5);shake=.38;air=false;chain=0;cancel=KT=="fs"}
-  const boost=n=>Math.round(n*(P.phi>0?1.618:[1,1,1.12,1.25][fph])*10)/10,dealt=n=>{if(KT=="fs"&&awake>0)edit+=n;run=runT>0?run+n:n;runT=1.5;sv.dmg+=n;sv.best=Math.max(sv.best,Math.round(run))},pow=()=>boost(awake>0?5.5:DMG),gain=n=>{if(awake<=0)meter=Math.min(100,meter+n)},later=(t,fn)=>tasks.push({t,fn});
+  const boost=n=>Math.round(n*(P.phi>0?1.618:[1,1,1.12,1.25][fph])*10)/10,dealt=n=>{if(KT=="fs"&&awake>0)edit+=n;nudge(n);run=runT>0?run+n:n;runT=1.5;sv.dmg+=n;sv.best=Math.max(sv.best,Math.round(run))},pow=()=>boost(awake>0?5.5:DMG),gain=n=>{if(awake<=0)meter=Math.min(100,meter+n)},later=(t,fn)=>tasks.push({t,fn});
   const toD=()=>{const dx=D.x-P.x,dz=D.z-P.z,d=Math.hypot(dx,dz)||1;return{d,a:Math.atan2(dx,dz),front:d<.7?1:(dx*Math.sin(P.yaw)+dz*Math.cos(P.yaw))/d}};
   /* ability damage: o = {gb: breaks guard, kb, vy, down, stun} */
   function hurtD(n,o){o=o||{};if(o.otg&&D.gu&&D.hits&&D.iframe<=.5){D.iframe=0;D.gu=0}if(o.otg&&D.down>0){D.down=0;D.stun=Math.max(D.stun,.2)}   /* some moves scoop them up off the floor */
@@ -6914,9 +6914,9 @@ function mbattle(root){
   function tech(k){if(P.stun>0||P.down>0||P.block||morph>0||P.counter>0||tcd[k]>0)return;if(cool>0){later_(()=>tech(k));return}tcd[k]=5;force=k;attack()}
   function jump(){if(P.down>0&&P.down<.6&&P.y<=0){P.down=0;P.iframe=.5;const a=P.yaw+Math.PI;P.vx=Math.sin(a)*18;P.vz=Math.cos(a)*18;num(P,"ROLL");return}if(P.y<=0&&chain<=0&&P.stun<=0&&P.down<=0){P.vy=10;sfxJump(1);ring(P.x,.06,P.z,.9);note("j")}}
   function guardBreak(o){o.block=false;o.stun=1.2;o.calm=3;ring(o.x,o.y+1.2,o.z,2.6);num(o,"GUARD BREAK");shake=.3;beep(1200,.25,"square",.09)}
-  function dash(){if(P.dcd>0||P.stun>0||P.down>0)return;const jx=joy.x+(keys.d?1:0)-(keys.a?1:0),jy=-joy.y+(keys.w?1:0)-(keys.s?1:0),a=jx||jy?yaw+Math.atan2(jx,jy):P.yaw;{const q=Math.atan2(Math.sin(a-toD().a),Math.cos(a-toD().a));note(Math.abs(q)<.8?"df":Math.abs(q)>2.35?"db":q>0?"dr":"dl")}P.dcd=1.2;P.iframe=.25;A("dash");P.vx=Math.sin(a)*32;P.vz=Math.cos(a)*32;ring(P.x,.1,P.z,1.8);beep(300,.1,"triangle",.05)}
+  function dash(){if(P.dcd>0||P.stun>0||P.down>0)return;const jx=joy.x+(keys.d?1:0)-(keys.a?1:0),jy=-joy.y+(keys.w?1:0)-(keys.s?1:0),a=jx||jy?yaw+Math.atan2(jx,jy):P.yaw;{const q=Math.atan2(Math.sin(a-toD().a),Math.cos(a-toD().a));note(Math.abs(q)<.8?"df":Math.abs(q)>2.35?"db":q>0?"dr":"dl")}P.dcd=1.2;P.iframe=.25;if(ffa)sv.sd=(sv.sd||0)*.96+1;A("dash");P.vx=Math.sin(a)*32;P.vz=Math.cos(a)*32;ring(P.x,.1,P.z,1.8);beep(300,.1,"triangle",.05)}
   /* ---- the rival: remembers what you do after what, and answers it. Memory lives in rh_rv ---- */
-  const R=Object.assign({n:0,w:0,l:0,m:{}},store.get("rh_rv")),sk=Math.min(1,.12+R.n*.18);let hist=[],pred=null,reads=0,right=0,you=0,them=0,over_=false;
+  const R=Object.assign({n:0,w:0,l:0,m:{}},store.get("rh_rv")),sk=Math.min(1,Math.max(.12+R.n*.18,.15+(sv.ff||0)));let hist=[],pred=null,reads=0,right=0,you=0,them=0,over_=false;
   const keysOf=()=>{const k=toD().d<4?"n":"f",h=hist;return[k+h.join(">"),k+(h[h.length-1]||""),k]};
   function guess(){for(const k of keysOf()){const m=R.m[k];if(!m)continue;let t=0,a="",b=0;for(const q in m){t+=m[q];if(m[q]>b){b=m[q];a=q}}if(t>2.4&&b/t>.34)return{a,c:b/t}}return null}
   function note(a){if(!rv||over_)return;const g=guess();if(g){reads++;if(g.a==a)right++}if(D.read==a&&D.stun<=0){num(D,"READ");D.seen=a=="p"||a=="t";D.read=""}for(const k of new Set(keysOf())){const m=R.m[k]=R.m[k]||{};for(const q in m)m[q]=+(m[q]*.94).toFixed(3);m[a]=(m[a]||0)+1}hist.push(a);if(hist.length>2)hist.shift();pred=guess()}
@@ -6958,7 +6958,7 @@ function mbattle(root){
     const b=(s,k,fn)=>{const q=el("button",k,s);q.style.margin=0;q.onclick=fn;o.append(q)};b("Fight again","btn",()=>play(false,true));b("Fighters","btn alt",()=>menu());root.append(o)},2200)}
   /* dummy: 0 idle, 1 moves, 2 attacks, 3 blocks, 4 fights back */
   function dummyAct(dt,dx,dz,d,T){D.gd=Math.max(0,(D.gd||0)-dt);D.think=(D.think||0)-dt;const free=D.stun<=0&&D.down<=0&&D.y<=0;
-   if(mode==4&&D.think<=0){D.think=.5+Math.random();D.side=Math.random()<.5?-1:1;if(free&&d<3&&T.swing>0){const r=Math.random();if(r<.3)D.gd=.6;else if(r<.55){D.iframe=.25;D.vx=dz/d*28*D.side;D.vz=-dx/d*28*D.side}}}
+   if(mode==4&&D.think<=0){D.think=(ffa?.75-.5*lv_():.5)+Math.random()*(ffa?1.2-.7*lv_():1);D.side=Math.random()<.5?-1:1;if(free&&d<3&&T.swing>0){const q=ffa?.08+lv_()*.62:.55,b=ffa?((sv.sb||1)+1)/((sv.sb||1)+(sv.sd||1)+2):.545,r=Math.random();if(r<q*b)D.gd=.6;else if(r<q){D.iframe=.25;D.vx=dz/d*28*D.side;D.vz=-dx/d*28*D.side}}}
    D.block=free&&(mode==3||D.gd>0);
    if(mode==1&&free){if(D.think<=0){D.think=.6+Math.random();D.side=Math.random()<.5?-1:1;if(Math.random()<.3)D.vy=10}const k=d>5?-1:d<3?1:0;D.x+=(dz/d*D.side+dx/d*k)*5*dt;D.z+=(-dx/d*D.side+dz/d*k)*5*dt;D.walk+=dt*11}
    if((mode!=2&&mode!=4)||D.stun>0||D.down>0||D.y>0||D.gd>0){D.wind=0;if(D.stun>0||D.down>0)D.n=0;return}
@@ -6966,22 +6966,23 @@ function mbattle(root){
    if(ffa&&D.hold){D.wind=0;D.boom=0;const k=d<7?1:d>9?-1:0,q=D.side||1;D.x+=(dx/d*k+dz/d*q)*4*dt;D.z+=(dz/d*k-dx/d*q)*4*dt;D.walk+=dt*10;return}
    if(ffa){D.sp-=dt;if(D.boom>0){D.boom-=dt;if(D.boom<=0)blast();return}if(D.sp<=0&&d<4&&!D.n){D.sp=6+Math.random()*4;D.boom=.6;num(D,"!!");ring(D.x,.1,D.z,4);return}}
    if(D.wind>0){D.wind-=dt;if(D.wind<=0)strike(T);return}
-   if(d>2.1){const q=mode==4&&!D.n?.6*(D.side||1):0,v=ffa&&D.n&&T!=P?8:4.5;D.x-=(dx/d-dz/d*q)*v*dt;D.z-=(dz/d+dx/d*q)*v*dt;D.walk+=dt*11;if(d>5)D.n=0}else{D.walk=0;if(D.wait<=0){D.wind=mode==4&&D.n?.12:.35;if(!D.n)num(D,"!")}}}
+   if(d>2.1){const q=mode==4&&!D.n?.6*(D.side||1):0,v=ffa?D.n&&T!=P?8:4+lv_()*3.4:4.5;if(ffa&&d>4&&d<10&&Math.random()<dt*(lv_()-.15)*2.6){D.vx=-dx/d*24;D.vz=-dz/d*24;ring(D.x,.1,D.z,1.2);D.wait=0}D.x-=(dx/d-dz/d*q)*v*dt;D.z-=(dz/d+dx/d*q)*v*dt;D.walk+=dt*11;if(d>5)D.n=0}else{D.walk=0;if(D.wait<=0){if(ffa&&T==P&&P.block&&!D.n&&Math.random()<lv_()-.3)D.n=4;D.wind=ffa?D.n?D.n==4?.24-.08*lv_():.15-.06*lv_():.44-.27*lv_():mode==4&&D.n?.12:.35;if(!D.n)num(D,"!")}}}
+  const lv_=()=>ffa?clamp((sv.ff==null?.22:sv.ff)*[1,.88,.76][E.indexOf(D)%3],0,1):.35,nudge=n=>{if(ffa)sv.ff=clamp((sv.ff==null?.22:sv.ff)+n*(n>0?.001:.0015),0,1)};
   /* free-for-all manners: pick one opponent and finish the fight. Whoever you're comboing is yours, nobody jumps in, and only one comes for you at a time */
   function foe_(e,dt){const prey=E.find(o=>o.hits>0),busy=prey&&prey!=e;e.tt=(e.tt||0)-dt;const g=e.tg,bad=o=>o==P?busy||E.some(q=>q!=e&&q.tg==P):o==prey;
    if(g&&!(bad(g)||g.hp<=0||g.down>0&&!e.n||e.tt<=0&&!e.n))return g;
-   let T=null,b=1e9;[P,...E].forEach(o=>{if(o==e)return;const q=Math.hypot(o.x-e.x,o.z-e.z)+(bad(o)?60:0)+(o.down>0||o.iframe>.5?9:0)+(o==g?4:0)+(o!=P&&o.tg==e?-5:0)+Math.random()*5;if(q<b){b=q;T=o}});
-   if(T!=g){e.n=e.wind=0;e.wait=Math.max(e.wait,.3)}e.tg=T;e.tt=5+Math.random()*4;e.hold=bad(T);return T}
+   let T=null,b=1e9;[P,...E].forEach(o=>{if(o==e)return;const q=Math.hypot(o.x-e.x,o.z-e.z)+(bad(o)?60:0)+(o.down>0||o.iframe>.5?9:0)+(o==g?4:0)+(o!=P&&o.tg==e?-5:0)-(o==P?14*(sv.ff||0):0)+Math.random()*5;if(q<b){b=q;T=o}});
+   if(T!=g){e.n=e.wind=0;e.wait=Math.max(e.wait,.35-.3*(sv.ff||0))}e.tg=T;e.tt=5+Math.random()*4;e.hold=bad(T);return T}
   function hitBot(T,n,kb,vy,down){if(T.iframe>0||T.down>0&&T.y<=0)return;if(T.block){num(T,"BLOCKED");return}T.hp-=n;T.last=D;T.calm=3;T.hurt=.18;T.stun=Math.max(T.stun,.6);T.n=T.wind=0;if(!E.some(o=>o.hits>0&&o==T)){T.tg=D;T.tt=5}const a=Math.atan2(T.x-D.x,T.z-D.z);T.vx+=Math.sin(a)*kb;T.vz+=Math.cos(a)*kb;if(vy)T.vy=vy;if(down)T.down=down;num(T,"-"+n)}
-  function blast(){ring(D.x,.1,D.z,4.5);ring(D.x,1,D.z,3);[P,...E].forEach(T=>{if(T==D||T.hits>0&&T!=P||T==P&&D.tg!=P||Math.hypot(T.x-D.x,T.z-D.z)>4.5||T.y>2.5)return;if(T!=P)return hitBot(T,10,14,7,.9);if(P.iframe>0||P.down>0)return;if(P.lim>0){num(P,"→ 0");return}if(P.block){stam-=25;num(P,"BLOCKED");return}P.hp-=10;P.last=D;P.calm=4;P.hurt=.2;P.down=.9;P.vy=8;const a=Math.atan2(P.x-D.x,P.z-D.z);P.vx=Math.sin(a)*14;P.vz=Math.cos(a)*14;num(P,"-10");shake=.3;dead()})}
+  function blast(){ring(D.x,.1,D.z,4.5);ring(D.x,1,D.z,3);[P,...E].forEach(T=>{if(T==D||T.hits>0&&T!=P||T==P&&D.tg!=P||Math.hypot(T.x-D.x,T.z-D.z)>4.5||T.y>2.5)return;if(T!=P)return hitBot(T,10,14,7,.9);if(P.iframe>0||P.down>0)return;if(P.lim>0){num(P,"→ 0");return}if(P.block){stam-=25;num(P,"BLOCKED");return}P.hp-=10;nudge(-10);P.last=D;P.calm=4;P.hurt=.2;P.down=.9;P.vy=8;const a=Math.atan2(P.x-D.x,P.z-D.z);P.vx=Math.sin(a)*14;P.vz=Math.cos(a)*14;num(P,"-10");shake=.3;dead()})}
   function dead(){if(P.hp>0)return;if(P.last&&P.last.name)P.last.score++;awake=0;edit=0;dfF=null;P.lim=P.ram=0;chg=null;fph=0;meter=0;num(P,"K.O.!");if(rv){P.hp=0;return round_(0)}P.hp=HP;stam=100;P.stun=0;P.down=1.2;P.iframe=2.5;P.hits=0;if(ffa){const a=Math.random()*6.28;P.x=Math.sin(a)*16;P.z=Math.cos(a)*16}}
-  function strike(T){if(T!=P){D.n++;const f=D.n==5;D.wait=f?1.6:.25;D.swing=.22;D.move=D.n%2?"r":"l";if(f)D.n=0;if(Math.hypot(T.x-D.x,T.z-D.z)<2.7&&Math.abs(T.y-D.y)<2.2)hitBot(T,DMG,f?18:5,f?6:0,f?1.1:0);return}const dx=P.x-D.x,dz=P.z-D.z,d=Math.hypot(dx,dz)||1,sx=dx/d,sz=dz/d;D.n++;const fifth=D.n==5;D.wait=fifth?1.6:.25;D.swing=.22;D.move=D.n%2?"r":"l";if(fifth)D.n=0;
+  function strike(T){if(T!=P){D.n++;const f=D.n==5;D.wait=f?1.6-(ffa?.6*lv_():0):.25;D.swing=.22;D.move=D.n%2?"r":"l";if(f)D.n=0;if(Math.hypot(T.x-D.x,T.z-D.z)<2.7&&Math.abs(T.y-D.y)<2.2)hitBot(T,DMG,f?18:5,f?6:0,f?1.1:0);return}const dx=P.x-D.x,dz=P.z-D.z,d=Math.hypot(dx,dz)||1,sx=dx/d,sz=dz/d;D.n++;const fifth=D.n==5;D.wait=ffa?fifth?1.9-1.2*lv_():.31-.2*lv_():fifth?1.6:.25;D.swing=.22;D.move=D.n%2?"r":"l";if(fifth)D.n=0;
    if(d>2.7||Math.abs(P.y-D.y)>2.2||P.iframe>0||P.down>0){beep(420,.04,"sine",.03);return}
    if(P.lim>0){num(P,"→ 0");beep(760,.06,"sine",.05);return}
    P.hits=0;if(P.counter>0){P.counter=0;P.iframe=.6;behind();D.block=false;P.move="kick";P.swing=.3;hurtD(10,{stun:1.1,kb:8,vy:6});num(P,"COUNTER!");beep(1100,.2,"square",.08);return}
    const facing=-(Math.sin(P.yaw)*sx+Math.cos(P.yaw)*sz)>0;
    if(P.block&&facing){if(fifth)guardBreak(P);else{stam-=12;num(P,"BLOCKED");beep(900,.05,"sine",.05);P.vx+=sx*4;P.vz+=sz*4;return}}
-   const dm_=Math.round(DMG*(rv?.6+.4*sk:1)*10)/10;P.hp=Math.max(0,P.hp-dm_);P.last=D;P.calm=4;P.hurt=.18;P.stun=Math.max(P.stun,.35);chain=0;num(P,"-"+dm_);shake=.18;sfxHit(.45,0);gain(2);
+   const dm_=Math.round(DMG*(rv?.6+.4*sk:ffa?.7+.3*lv_():1)*10)/10;P.hp=Math.max(0,P.hp-dm_);nudge(-dm_);P.last=D;P.calm=4;P.hurt=.18;P.stun=Math.max(P.stun,.35);chain=0;num(P,"-"+dm_);shake=.18;sfxHit(.45,0);gain(2);
    if(fifth&&P.stun<1){P.vx=sx*16;P.vz=sz*16;P.vy=6;P.down=.9;ring(P.x,1,P.z,2)}else{P.vx+=sx*5;P.vz+=sz*5;D.x+=sx*.4;D.z+=sz*.4}
    if(P.hp<=0){D.n=0;D.wait=2.5;dead()}}
   const cycle=()=>{mode=(mode+1)%5;D.gd=0;D.n=D.wind=0;D.wait=1;mb.textContent="Dummy: "+["Idle","Move","Attack","Block","Fight"][mode]}
@@ -6999,7 +7000,7 @@ runT=Math.max(0,runT-dt);perfT=Math.max(0,perfT-dt);fx.forEach(f=>{if(f.type=="o
    cool=Math.max(0,cool-dt);chain=Math.max(0,chain-dt);since+=dt;if(chain<=0)air=false;if(buf){buf.t-=dt;if(cool<=0){const f=buf.fn;buf=null;f()}else if(buf.t<=0)buf=null}if((holdA||keys.j)&&cool<=0)attack();
    let jx=joy.x+(keys.d?1:0)-(keys.a?1:0),jy=-joy.y+(keys.w?1:0)-(keys.s?1:0);const m=Math.hypot(jx,jy);if(m>1){jx/=m;jy/=m}
    const mx=jy*Math.sin(yaw)+jx*Math.cos(yaw),mz=jy*Math.cos(yaw)-jx*Math.sin(yaw),busy=cool>0||P.stun>0,s=P.stun>0||P.down>0?0:chg&&chg.run?7.5:busy?1.5:P.block?3:awake>0?11.5:8.5;
-   const was_=P.block;P.block=(holdB||keys.f)&&P.stun<=0&&P.down<=0&&P.y<=0&&cool<=0;if(P.block&&!was_)note("b");if(P.block){stam-=16*dt;if(stam<=0)guardBreak(P)}else stam=Math.min(100,stam+24*dt);stam=Math.max(0,stam);
+   const was_=P.block;P.block=(holdB||keys.f)&&P.stun<=0&&P.down<=0&&P.y<=0&&cool<=0;if(P.block&&!was_){note("b");if(ffa)sv.sb=(sv.sb||0)*.96+1}if(P.block){stam-=16*dt;if(stam<=0)guardBreak(P)}else stam=Math.min(100,stam+24*dt);stam=Math.max(0,stam);
    if(P.an){P.an.t+=dt;P.legs=cool<=0||!!chg;if(P.stun>0||P.down>0||P.an.t>clipLen(P.an.n)&&!(chg&&P.an.n=="kc"))P.an=null}P.x+=mx*s*dt;P.z+=mz*s*dt;if(Math.hypot(mx,mz)>.1){P.walk+=dt*11;if(!busy&&!sl.on)P.yaw=Math.atan2(mx,mz)}else P.walk=0;if(sl.on&&!busy)P.yaw=yaw;
    for(const o of[P,...E]){["swing","hurt","stun","calm","iframe","dcd","bcd"].forEach(k=>o[k]=Math.max(0,o[k]-dt));
     o.x+=o.vx*dt;o.z+=o.vz*dt;const k=Math.pow(o.y>0&&o.down>0?.25:.002,dt);o.vx*=k;o.vz*=k;
