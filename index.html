@@ -49,6 +49,7 @@ body[data-s="Science"] .row.me{background:rgba(22,163,74,.13)}
 /* ---------- full-screen games ---------- */
 .gm{position:fixed;left:0;top:0;right:0;bottom:0;z-index:50;overflow:hidden;background:#0f1530;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
 .gm button{color:inherit}
+.gcg{left:auto!important;right:10px!important;top:calc(8px + env(safe-area-inset-top,0px))!important;bottom:auto!important;width:38px!important;height:38px!important;font-size:17px!important}
 .gm .gbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
 .gm .gback{background:#ff2e83;border:0;color:#fff;font-weight:700;border-radius:8px;padding:7px 12px;font-size:14px}
 .gm .ov{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(8,10,30,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;z-index:20}
@@ -4303,7 +4304,7 @@ function resumeMatch(){ghostLink();if(gameRoot)return;const m=store.get("rh_matc
  y.onclick=()=>{o.remove();RZ=m;tab="games";try{openGame(f)}catch(e){RZ=null;matchOff();closeGame()}RZ=null};x.onclick=()=>{matchOff();o.remove()};c.append(h,n,w,y,x);o.append(c);document.body.append(o);y.focus()}
 addEventListener("pagehide",matchSave);document.addEventListener("visibilitychange",()=>{if(document.hidden)matchSave()});
 function closeGame(silent){if(gameRoot)matchOff();if(gameClean){try{gameClean()}catch(e){}gameClean=null}if(gameRoot){gameRoot.remove();gameRoot=null}if(!silent)render()}
-function openGame(build){closeGame(true);gameRoot=el("div","gm");document.body.append(gameRoot);lmSync();
+function openGame(build){closeGame(true);gameRoot=el("div","gm");document.body.append(gameRoot);setTimeout(gcDock);lmSync();
  gameRoot.addEventListener("touchmove",e=>{if(!e.target.closest||!e.target.closest(".gscroll,.ov,[data-sc]"))e.preventDefault()},{passive:false});
  gameRoot.addEventListener("touchstart",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});gameRoot.addEventListener("dblclick",e=>e.preventDefault());
  gameClean=build(gameRoot)||null}
@@ -9435,6 +9436,8 @@ function gcRules(host){if(host.querySelector(".gcr"))return;const w=el("div","gc
  const n=el("div",0,"Firebase console → Firestore Database → Rules → add this inside the main match block, then Publish.");n.style.cssText="font-size:12px;opacity:.85;margin-bottom:4px";w.append(n,t,gcBtn("Copy rules",()=>{t.select();try{navigator.clipboard.writeText(GC_RULES)}catch(e){document.execCommand("copy")}toast("Copied")},"margin-top:4px"));host.append(w)}
 /* drag the chat button or the chat header to move them; positions are remembered */
 const gcClamp=(t,l,tp)=>({l:Math.max(0,Math.min(innerWidth-t.offsetWidth,l)),t:Math.max(0,Math.min(innerHeight-t.offsetHeight,tp))});
+/* in a game the bubble tucks into the top bar, so it never covers a button */
+function gcDock(){const b=gameRoot&&gameRoot.querySelector(".gbar");gcFab&&gcFab.classList.toggle("gcg",!!(b&&b.offsetHeight))}
 function gcPlace(t,key){let p=store.get("rh_gc_"+key);if(!p||!t.offsetWidth)return;p=gcClamp(t,p.l,p.t);t.style.left=p.l+"px";t.style.top=p.t+"px";t.style.bottom="auto"}
 function gcDrag(h,t,key,isBtn){h.style.touchAction="none";let sx=0,sy=0,ox=0,oy=0,on=false,mv=false;
  h.addEventListener("pointerdown",e=>{if(!isBtn&&e.target.closest("button"))return;on=true;mv=false;const r=t.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;try{h.setPointerCapture(e.pointerId)}catch(x){}});
@@ -9483,7 +9486,7 @@ function gcPaint(){if(!gcL||!gcCur)return;const nearEnd=gcL.scrollHeight-gcL.scr
  ms.forEach(m=>{const mine=m.uid==uid,r=el("div"),nm=el("small",0,mine?"You":(badName(m.name)?"Player":String(m.name||"?").slice(0,18))),tx=el("div",0,String(m.text||"").slice(0,140));
   r.style.cssText="max-width:85%;padding:6px 10px;border-radius:10px;word-break:break-word;"+(mine?"align-self:flex-end;background:#4c63ff":"align-self:flex-start;background:#1f2680");nm.style.opacity=".75";r.append(nm,tx);gcL.append(r)});
  if(nearEnd||!gcL.dataset.s){gcL.scrollTop=gcL.scrollHeight;gcL.dataset.s=1}}
-setInterval(()=>{const on=!!(authed&&db);if(on)gcMake();if(!gcFab)return;gcFab.style.display=on?"block":"none";if(on&&!gcFab._pl){gcFab._pl=1;gcPlace(gcFab,"fab")}if(!on&&(gcOpen||gcCur)){gcOpen=false;gcStop();gcCur=null;gcDraw()}},700);
+setInterval(()=>{const on=!!(authed&&db);if(on)gcMake();if(!gcFab)return;gcFab.style.display=on?"block":"none";gcDock();if(on&&!gcFab._pl){gcFab._pl=1;gcPlace(gcFab,"fab")}if(!on&&(gcOpen||gcCur)){gcOpen=false;gcStop();gcCur=null;gcDraw()}},700);
 /* ---------- online backend ----------
    Inside claude.ai the built-in database is used automatically.
    On GitHub Pages, paste your Firebase config below to get shared leaderboards. */
