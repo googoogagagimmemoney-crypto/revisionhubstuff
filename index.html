@@ -4332,7 +4332,7 @@ function ghostLink(){const h=location.hash;if(h.startsWith("#grapple=")&&h.lengt
 addEventListener("hashchange",ghostLink);setTimeout(ghostLink,400);
 function resumeMatch(){ghostLink();if(gameRoot)return;const m=store.get("rh_match");if(!m||!m.d||!me||gameRoot)return;if(m.u!=me.name)return;if(Date.now()-m.t>864e5){matchOff();return}if((me.unlock||0)<=Date.now())return;
  const f={endless,zombies,shooter11,mbattle,duelist,duel,blast,memory,celld,rush,pingpong,platformer,hoops,headball,chess,stick,grapple,fedchase,disaster,towerdef,academy}[m.g];if(!f)return;
- const nm={zombies:"🧟 Pupils vs Zombies",shooter11:"🔫 1vs11 Shooter",mbattle:"📐 Maths Battlegrounds",duelist:"🤺 Maths Duelist",duel:"🎸 Rock Duel",blast:"🧱 Block Blast",memory:"🧠 Memory Match",celld:"🦠 Cell Defender",rush:"⚡ Tap Rush",pingpong:"🏓 Ping Pong",platformer:"🏃 Super Stick Run",hoops:"🏀 Basketball",headball:"⚽ Head Football",chess:"♟️ Chess",stick:"⚔️ Stick Duelist",grapple:"🧃 Grapple",fedchase:"🚨 Fed Chaser",disaster:"🌋 Survive the Disaster",towerdef:"🚽 Flush Defence",academy:"🔥 GxG Academy"}[m.g],mins=Math.round((Date.now()-m.t)/6e4);
+ const nm={zombies:"🧟 Pupils vs Zombies",shooter11:"🔫 1vs11 Shooter",mbattle:"📐 Maths Battlegrounds",duelist:"🤺 Maths Duelist",duel:"🎸 Rock Duel",blast:"🧱 Block Blast",memory:"🧠 Memory Match",celld:"🦠 Cell Defender",rush:"⚡ Tap Rush",pingpong:"🏓 Ping Pong",platformer:"🏃 Super Stick Run",hoops:"🏀 Basketball",headball:"⚽ Head Football",chess:"♟️ Chess",stick:"⚔️ Stick Duelist",grapple:"🧃 Grapple",fedchase:"🚨 Fed Chaser",disaster:"🌋 Survive the Disaster",towerdef:"🚽 Pengu's Toilet Defence",academy:"🔥 GxG Academy"}[m.g],mins=Math.round((Date.now()-m.t)/6e4);
  document.getElementById("rejoin")?.remove();const o=el("div","ov");o.id="rejoin";o.style.cssText="position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(8,10,30,.9)";const c=el("div");c.style.cssText="background:#1b2150;border:2px solid #fde047;border-radius:20px;padding:24px 20px;max-width:360px;width:calc(100% - 40px);box-sizing:border-box;color:#fff;text-align:center";
  const h=el("div","","Rejoin your match?"),n=el("div","",nm),w=el("div","",(m.g=="zombies"&&m.d.G?"Round "+m.d.G.round+" · ":"")+(mins<1?"You left just now":mins<60?"You left "+mins+" min ago":"You left "+Math.round(mins/60)+" h ago"));h.style.cssText="font-size:24px;font-weight:900;margin-bottom:8px";n.style.cssText="font-size:18px;font-weight:800;color:#fde047";w.style.cssText="font-size:14px;opacity:.75;margin:4px 0 18px";
  const y=el("button","btn gr","Rejoin"),x=el("button","btn alt","No thanks");y.style.cssText="width:100%;margin:0 0 10px;font-size:20px;background:#16a34a";x.style.cssText="width:100%;margin:0";
@@ -6082,7 +6082,7 @@ function gamesMain(){const c=el("div","card"),left=(me.unlock||0)-Date.now();
  const duelWins=Object.keys((store.get("rh_duel")||{}).won||{}).length;
  [["🌋","Survive the Disaster","Online with up to 6 players. 14 maps, 14 disasters, and the buildings really break. Last out the round to win coins."+(((store.get("rh_dis")||{})[acKey(me.name)]||{}).w?" Survived: "+store.get("rh_dis")[acKey(me.name)].w:""),disaster],
   ["🔥","GxG Academy","Anime tycoon: build your dojo, pass the Licence Exam, wake your aura, explore 6 islands, fight bosses, collect allies and rebirth.",academy],
-  ["🚽","Flush Defence","Tower defence: stop the runaway toilets. 7 cleaning crew, 3 maps, 15 waves, then endless. Maths questions pay bonus cash."+(Object.values(store.get("rh_td")||{}).some(r=>r.w)?" Best wave: "+Math.max(...Object.values(store.get("rh_td")).map(r=>r.w||0)):""),towerdef],
+  ["🚽","Pengu's Toilet Defence","Tower defence: stop the runaway toilets. 7 cleaning crew, 3 maps, 15 waves, then endless. Maths questions pay bonus cash."+(Object.values(store.get("rh_td")||{}).some(r=>r.w)?" Best wave: "+Math.max(...Object.values(store.get("rh_td")).map(r=>r.w||0)):""),towerdef],
   ["🚨","Fed Chaser","3D getaway: outrun the feds, titanium cars, helicopters and the army. 13 cars to win. Best: "+((store.get("rh_fed")||{}).best||0),fedchase],
   ["🧃","Grapple","Swing across the city on your drink. New city every day. Best: "+((store.get("rh_grap")||{}).m||0)+" m",grapple],
   ["🎸","Rock Duel","1v1 times-tables race against a bot. 10 levels."+(duelWins?" Beaten: "+duelWins+"/10":""),duel],
@@ -6520,7 +6520,7 @@ function academy(root){
   window.__au&&window.__au({get S(){return S},get P(){return P},get E(){return E},step,skill,boss,exam,chooser,shrine,map,team})}
  takeMatch("academy");start();
  return()=>{save_();cancelAnimationFrame(raf);off.forEach(f=>f());off=[]}}
-/* ---------- Flush Defence: tower defence against runaway toilets. Board is 9x12 squares; all speeds and ranges are in squares ---------- */
+/* ---------- Pengu's Toilet Defence: tower defence against runaway toilets. Board is 9x12 squares; all speeds and ranges are in squares ---------- */
 function towerdef(root){
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),W=9,H=12,C=40,TAU=Math.PI*2,STEP=1/60,WIN=15,
  T=[{n:"Plunger",ic:"🪠",c:60,d:7,r:2.2,cd:.5,col:"#dc2626",tip:"Fast single shots"},
@@ -6543,7 +6543,7 @@ function towerdef(root){
   btn=(t,f,k)=>{const b=el("button",k||"btn",t);b.style.margin=0;b.onclick=f;return b};
  root.style.display="flex";root.style.flexDirection="column";
  const owned=k=>!T[k].price||(best().own||[]).includes(k),crew=()=>T.map((t,k)=>k).filter(owned),pay=n=>{const r=best();r.coins=(r.coins||0)+n;store.set("rh_td",r)};
- function menu(){stop();matchOff();root.innerHTML="";root.append(gbar("Flush Defence"));
+ function menu(){stop();matchOff();root.innerHTML="";root.append(gbar("Pengu's Toilet Defence"));
   const s=el("div","gscroll");s.style.cssText="position:static;flex:1;min-height:0;text-align:center";
   const i=el("div","","🚽");i.style.fontSize="52px";s.append(i,el("div","st","The toilets are on the loose!"),el("div","","Place your cleaning crew beside the path. Survive 15 waves.\nAnswer maths questions for bonus cash.\n🪙 "+(best().coins||0)+" coins"));s.lastChild.style.cssText="white-space:pre-line;opacity:.8;margin-bottom:12px";
   MAPS.forEach((m,n)=>{const r=best()[n]||{},b=btn(m.n+(r.win?"  "+"⭐".repeat(r.win):"")+(r.w?"  · best wave "+r.w:""),()=>play(n),"btn"+(r.win?" gr":""));b.style.cssText+=";display:block;width:min(320px,100%);margin:0 auto 10px";s.append(b)});s.append(el("div","st","Crew shop"));T.forEach((t,k)=>{if(!t.price)return;const have=owned(k),b=btn(t.ic+" "+t.n+(have?"  ✓":"  · 🪙"+t.price),()=>{const r=best();if(owned(k))return toast(t.tip);if((r.coins||0)<t.price)return toast("Clear waves to earn more coins");r.coins-=t.price;(r.own=r.own||[]).push(k);store.set("rh_td",r);sfxRight(3,true);menu()},"btn alt");b.style.cssText+=";display:block;width:min(320px,100%);margin:0 auto 10px";s.append(b)});root.append(s)}
