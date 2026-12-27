@@ -6605,13 +6605,12 @@ function academy(root){
  /* title screen. Put a picture's data: address in TITLE_IMG to use it as the background. Empty = the live map */
  const TITLE_IMG="";
  function title(){mode=0;paused=true;uiShow(0);
-  const o=el("div");o.style.cssText="position:absolute;inset:0;z-index:7;background:#0b1030 url('est-title.jpg') center/cover no-repeat;overflow:hidden;cursor:pointer";
+  const o=el("div");o.style.cssText="position:absolute;inset:0;z-index:7;background:#0b1030;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer";
+  const im=el("img");im.src="est-title.jpg";im.alt="";im.style.cssText="width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none";
   const badge=el("div");badge.style.cssText="position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top,0px));padding:4px 9px;border-radius:8px;background:rgba(11,16,48,.75);color:#fff;font-weight:900;font-size:11px;pointer-events:none;display:"+(S.sm?"block":"none");badge.textContent="FAST MODE: ON";
-  const sm=el("div");sm.setAttribute("aria-label","Toggle fast mode");
-  sm.style.cssText="position:absolute;left:0;right:0;bottom:0;height:16%;cursor:pointer;background:transparent";
-  sm.onclick=e=>{e.stopPropagation();S.sm=S.sm?0:1;fit();save_();badge.style.display=S.sm?"block":"none";toast("Smooth mode: "+(S.sm?"on":"off"))};
-  o.onclick=()=>{o.remove();if(S.el<0||taken(S.el))choose();else{mode=2;paused=false;last=performance.now();uiShow(1)}};
-  o.append(sm,badge);wrap.append(o);
+  const toggle=()=>{S.sm=S.sm?0:1;fit();save_();badge.style.display=S.sm?"block":"none";toast("Smooth mode: "+(S.sm?"on":"off"))};
+  o.onclick=e=>{const r=o.getBoundingClientRect(),iw=im.naturalWidth||1440,ih=im.naturalHeight||670,sc=Math.min(r.width/iw,r.height/ih),dw=iw*sc,dh=ih*sc,ox=(r.width-dw)/2,oy=(r.height-dh)/2,ry=(e.clientY-r.top-oy)/dh;if(ry>=.85&&ry<=1){toggle();return}o.remove();if(S.el<0||taken(S.el))choose();else{mode=2;paused=false;last=performance.now();uiShow(1)}};
+  o.append(im,badge);wrap.append(o);
  }
  function shop(){const p=(l,b)=>Math.round(Math.max(150,rateOf(S.n)*b*(l+1))),a=p(S.sp,40),h=p(S.hl,40),B=(f,c)=>()=>{if(S.m<c)return toast("$"+short(c-S.m)+" more needed");S.m-=c;f();sfxRight(3,true);save_();shop()},w=Math.ceil(qAt-T);card("Shop","Bought with the cash you make in the game.",[S.sp<5?["Speed +4%  (level "+S.sp+"/5)  $"+short(a),B(()=>S.sp++,a),"gr"]:["Speed: max level",null],S.hl<5?["Health +12  (level "+S.hl+"/5)  $"+short(h),B(()=>{S.hl++;P.hp=maxHp()},h),"gr"]:["Health: max level",null],[w>0?"Double cash: ready in "+w+"s":"Double cash for 60s: answer a question",()=>w>0||ask(),""],["Close",null]])}
  function rebirthQ(){S.n<IT.length?toast("Buy everything in your base first: "+S.n+" of "+IT.length):card("Rebirth?","Your cash and base start again. You keep your element, your shop upgrades and your knockouts.\n\nCash goes from x"+reb().toFixed(1)+" to x"+(reb()+.6).toFixed(1)+" for good.",[["Rebirth",rebirth,"gr"],["Not yet",null]])}
