@@ -6461,7 +6461,7 @@ function academy(root){
  /* soft shade where a wall meets the ground, like real light in a corner */
  if(!up)diffuseColor.rgb*=mix(.62,1.,smoothstep(-.1,2.4,vSw.y));
  /* grass: big soft patches of lighter and darker green, so it never looks tiled */
- if(green>.5&&up){float m=texture2D(tA_,vSw.xz/71.).r+texture2D(tA_,vSw.zx/163.+.37).r-.45;diffuseColor.rgb*=mix(vec3(.62,.93,.42),vec3(.86,1.06,.56),clamp(m*1.6+.3,0.,1.));}else if(grey>.5&&up&&hi>.2)diffuseColor.rgb*=1.1;}`)}};tex(MU,1);tex(MW,0);
+ if(green>.5&&up){float m=texture2D(tA_,vSw.xz/71.).r+texture2D(tA_,vSw.zx/163.+.37).r-.45;diffuseColor.rgb*=mix(vec3(.62,.93,.42),vec3(.86,1.06,.56),clamp(m*1.6+.3,0.,1.));}else if(green>.5&&edge>.5)diffuseColor.rgb*=vec3(.72,1.02,.42);else if(grey>.5&&up&&hi>.2)diffuseColor.rgb*=1.1;}`)}};tex(MU,1);tex(MW,0);
  const thC=()=>EC().c,theme=()=>{NE.color.set(thC());GL.color.set(thC());AU.color.set(EC().d)},lite=()=>{const l=mk(),e=mk(),a=l.add;l.e=e;l.gl=mk();l.add=(g,c,...r)=>{c=="T"?e.add(g,"#fff",...r):a.call(l,g,c,...r);return l};return l},
   putL=(o,l,NE_=NE,GL_=GL)=>{if(l.n)o.add(mesh(l.geo(),ML,0));if(l.e.n)o.add(mesh(l.e.geo(),NE_,0));if(l.gl.n){const m=mesh(l.gl.geo(),GL_,0);m.renderOrder=3;o.add(m)}};
  const sc=new X.Scene(),cam=new X.PerspectiveCamera(58,1,.1,300);
@@ -6498,8 +6498,17 @@ function academy(root){
    bl(D,88.5,0,-.3,32,.5,35,"#b9b9cb");for(const q of[-1,1]){bl(D,88.5,q*15.7,-.3,.6,.56,35,"#9a9aae");bl(D,88.5+q*17.2,0,-.3,32,.56,.6,"#9a9aae")}
    /* boulders to fight round, in the gaps between the roads */
    for(const[r,t,w,h]of[[35,(k%3-1)*1.4,1.5,2.3],[50,k%2?3.2:-3.6,2,2.9],[61,k%2?-5.5:5.2,1.5,2.1],[72,(k%3-1)*2.2,1.9,2.7],[91,k%2?2.6:-2.4,2.1,3],[103,k%2?-5:4.4,1.7,2.4]]){const[x,z,a]=at(G,r,t),q=k*1.7+r;by(x,z).add(LUMP,"#3d6b4b",x,h*.36,z,w,h*.64,w*.88,.12,q,.1).add(LUMP,"#4a7d57",x+Math.sin(q)*w*.7,h*.2,z+Math.cos(q)*w*.7,w*.6,h*.42,w*.55,0,q*2);solid(x,z,a,w*.78,w*.74,h*.95)}}
-  /* the wall: big green blocks, tall and short in turn, like battlements */
-  for(let i=0;i<24;i++){const D=i*15+7.5,o=i%2,h=o?8.5:12.5,d=o?16:24;bl(D,RIM+.8+d/2,0,-1,o?33:36,h,d,o?"#4f9159":"#5aa263");bl(D,RIM+.8+d/2,0,h-1,o?33.6:36.6,1,d+.6,"#6fb974")}
+  /* grass cliffs all the way round: uneven layers of rock, a thick grass top that hangs over the edge, and a taller step behind */
+  {const ns=i=>{const v=Math.sin(i*127.1+3.7)*43758.5;return v-Math.floor(v)},M=44,W_=360/M,RK=["#8a6f55","#9a7d60","#7b634d","#a58869"];
+   for(let i=0;i<M;i++){const D=i*W_,n=ns(i),h=9+Math.sin(i*TAU/M*5)*1.6+n*3.2,f=RIM+.9+ns(i+50)*1.9;let y=-1;
+    for(let j=0;j<3;j++){const H=j<2?(h+1)*(.26+ns(i*3+j)*.12):h-y,q=f+j*.55+ns(i*7+j)*.8;bl(D+(ns(i*5+j)-.5)*1.2,q+9,0,y,17.6+j*.5,H,18,RK[(i*3+j*2+(n*4|0))%4],(ns(i*9+j)-.5)*.1);y+=H}
+    /* loose rock at the foot */
+    if(n>.35)bl(D+(n-.6)*7,f+.5,0,-.6,2.4+n*2.6,1.6+n*2.2,2.6,RK[(i+1)%4],n*2);
+    bl(D,f+9.2,0,h,18.8,1.3,19.6,"#74a67c",(ns(i*4)-.5)*.05);
+    for(let j=0;j<7;j++){const w=1.5+ns(i*11+j)*1.7,L=.5+ns(i*13+j)*2.3;bl(D,f-.28,(j-3)*2.5+(ns(i*17+j)-.5),h-L+.3,w,L,.7,j%2?"#6a9b72":"#74a67c")}
+    /* the step behind */
+    const h2=h+4+ns(i+90)*4.5;bl(D+W_/2,f+22,0,0,19,h2,16,RK[(i*5+1)%4],(n-.5)*.12);bl(D+W_/2,f+22,0,h2,20,1.3,17,"#74a67c",(n-.5)*.12);
+    if(i%3==0)by(...at(D,f+7)).add(LUMP,"#3d6b4b",at(D,f+7)[0],h+2,at(D,f+7)[1],2.2,1.7,2,0,n*6)}}
   MAPO.add(obj(bake([["capture_ring",0,0,0]],0),0,MU),mesh(flat.geo(),MU,0));GS.forEach(q=>MAPO.add(mesh(q.geo(),MU)));MAPO.position.set(0,0,HZ);sc.add(MAPO)}
  const turn=()=>{MAPO.rotation.y=relS(0)*A6};
  /* a base is a list of parts: [floor, key, pieces, kind]. kind: 0 shell, 1 front, 2 inside */
