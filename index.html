@@ -6639,9 +6639,9 @@ function academy(root){
  const TM_SHADOW=keep(new X.MeshBasicMaterial({color:"#050b1a",transparent:true,opacity:.42,depthWrite:false}));
  const TM_RINGM=keep(new X.MeshBasicMaterial({color:"#eaffd8",transparent:true,opacity:.85,blending:X.AdditiveBlending,depthWrite:false,side:X.DoubleSide}));
  const TM_CLOCKM=keep(new X.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.62,blending:X.AdditiveBlending,depthWrite:false,side:X.DoubleSide}));
- const TM_AURA1=keep(new X.MeshBasicMaterial({color:"#2bff9c",transparent:true,opacity:.28,blending:X.AdditiveBlending,depthWrite:false,side:X.DoubleSide}));
+ const TM_AURA1=keep(new X.MeshBasicMaterial({color:"#2bff9c",transparent:true,opacity:.42,blending:1,depthWrite:false,side:X.DoubleSide}));
  const TM_AURA2=keep(new X.MeshBasicMaterial({color:"#9dffd0",transparent:true,opacity:.18,blending:X.AdditiveBlending,depthWrite:false,side:X.DoubleSide}));
- const TM_HOLO=keep(new X.MeshBasicMaterial({color:"#2bff5c",transparent:true,opacity:.45,blending:X.AdditiveBlending,depthWrite:false}));
+ const TM_HOLO=keep(new X.MeshBasicMaterial({color:"#2bff5c",transparent:true,opacity:.5,blending:1,depthWrite:false}));
  const TM_HOLOE=keep(new X.MeshBasicMaterial({color:"#eaffea",transparent:true,opacity:.95,blending:X.AdditiveBlending,depthWrite:false}));
  const TM_RINGG=keep(tor(1,.025,36,6));
  const TM_R1G=keep(tor(1,.014,36,6));
@@ -6686,15 +6686,15 @@ function academy(root){
     hmk.add(C4,cT,x+dx*1.05,y+dy*1.05,z+dz*1.05,W*.6,L*.42,W*.58,rx*.82,0,rz*.82);
    };
    const dG="#1c9828",mG="#46df26",lG="#9dff32",yG="#dcff40";
-   addLock(0,2.24,.02,-.28,0,1.25,.34,dG,mG,yG);
-   addLock(-.15,2.22,.02,-.25,.34,1.12,.29,dG,mG,yG);
-   addLock(.15,2.22,.02,-.25,-.34,1.12,.29,dG,mG,yG);
+   addLock(0,2.24,-.13,-.28,0,1.25,.34,dG,mG,yG);
+   addLock(-.15,2.22,-.08,-.25,.34,1.12,.29,dG,mG,yG);
+   addLock(.15,2.22,-.08,-.25,-.34,1.12,.29,dG,mG,yG);
    addLock(-.26,2.18,0,-.2,.62,.98,.27,dG,mG,lG);
    addLock(.26,2.18,0,-.2,-.62,.98,.27,dG,mG,lG);
    addLock(0,2.28,-.12,-.5,0,1.05,.3,dG,mG,lG);
-   addLock(-.14,2.24,.16,.42,.26,.68,.23,mG,lG,yG);
-   addLock(.14,2.24,.16,.42,-.26,.68,.23,mG,lG,yG);
-   addLock(0,2.26,.18,.45,0,.6,.24,mG,lG,yG);
+   addLock(-.14,2.35,.16,.42,.26,.68,.23,mG,lG,yG);
+   addLock(.14,2.35,.16,.42,-.26,.68,.23,mG,lG,yG);
+   addLock(0,2.35,.18,.45,0,.6,.24,mG,lG,yG);
    addLock(-.24,2.18,.12,.2,.55,.62,.22,mG,lG,yG);
    addLock(.24,2.18,.12,.2,-.55,.62,.22,mG,lG,yG);
    addLock(-.31,2.1,.02,-.05,.95,.74,.24,dG,mG,lG);
@@ -6712,7 +6712,7 @@ function academy(root){
    addLock(0,1.88,-.26,-1.15,0,.56,.24,dG,mG,lG);
    addLock(-.14,1.84,-.24,-1.15,.22,.5,.2,dG,mG,lG);
    addLock(.14,1.84,-.24,-1.15,-.22,.5,.2,dG,mG,lG);
-   hmk.add(bx(.62,.26,.3),dG,0,2.22,-.14);
+   hmk.add(bx(.62,.26,.3),dG,0,2.22,-.14);hmk.add(bx(.6,.1,.58),mG,0,2.27,.005);
    hmk.add(bx(.56,.32,.2),dG,0,2.02,-.24);
    const hairG=hmk.geo();
    const armG=mk().add(bx(.4,.68,.44),"#19b63a",0,-.34,0).add(bx(.36,.2,.4),"#dce894",0,-.78,0).geo();
@@ -6726,7 +6726,7 @@ function academy(root){
    TF={
     torsoG,headG,hairG,armG,legG,flameG,holoG,
     torsoMF:tMat(torsoFT),torsoMB:tMat(torsoBT),faceM:tMat(faceT),armM:tMat(armT),legM:tMat(legT(false)),legMH:tMat(legT(true)),
-    glowM:keep(new X.MeshBasicMaterial({map:glowT,transparent:true,blending:X.AdditiveBlending,depthWrite:false,side:X.DoubleSide})),
+    glowM:keep(new X.MeshBasicMaterial({map:glowT,transparent:true,opacity:.6,blending:1,depthWrite:false,side:X.DoubleSide})),
     tkG:bx(.012,.045,.008),h1G:bx(.02,.22,.008),h2G:bx(.012,.16,.008),eyeG:bx(.07,.05,.02)
    };
   }
