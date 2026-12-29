@@ -328,98 +328,297 @@ const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,pick=a=>a[R(0,a.length-1)];
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const t=n=>n<0?"− "+(-n):"+ "+n;
 const num=(q,a,tol=0)=>({q,a,tol});
-/* ---------- question generators: [minYear, fn(year)] ---------- */
+/* ---------- question generators: [minYear, fn(year), "H" = Higher tier only]. w = worked solution ---------- */
+const nm=(q,a,w,tol=0,as)=>({q,a,tol,w,as});
+const f2=v=>Number(v.toFixed(2)),ng=n=>n<0?"(−"+(-n)+")":""+n;
 const G={
-arith:[7,y=>{if(y<=8){const a=R(12,99),b=R(3,12);return num(`${a} × ${b} = ?`,a*b)}const a=R(2,15),b=R(2,9),c=R(1,30);return num(`−${a} × ${b} + ${c} = ?`,-a*b+c)}],
-percent:[7,y=>{const p=pick([5,10,15,20,25,30,40,60,75]),n=R(2,40)*20;return num(`Find ${p}% of ${n}.`,p*n/100)}],
-indices:[9,y=>{const b=R(2,9),m=R(2,8),n=R(2,8);return y<10?num(`${b}^${m} × ${b}^${n} = ${b}^?  Give the power.`,m+n):num(`(${b}^${m})^${n} = ${b}^?  Give the power.`,m*n)}],
-algebra:[7,y=>{if(y<=8){const x=R(2,12),a=R(2,9),b=R(1,20);return num(`Solve ${a}x + ${b} = ${a*x+b}`,x)}const x=R(-5,10),a=R(4,9),c=R(1,3),b=R(1,15),d=b+(a-c)*x;return num(tidy(`Solve ${a}x ${t(b)} = ${c}x ${t(d)}`),x)}],
-quadratic:[10,y=>{const r1=R(-6,3),r2=r1+R(1,6);return num(tidy(`x² ${t(-(r1+r2))}x ${t(r1*r2)} = 0. Find the smaller solution.`),r1)}],
-gradient:[8,y=>{const x1=R(-3,4),y1=R(-5,5),dx=R(1,5),m=pick([-4,-3,-2,-1,1,2,3,4,5]);return num(`Find the gradient of the line through (${x1}, ${y1}) and (${x1+dx}, ${y1+m*dx}).`,m)}],
-area:[7,y=>{if(y<=8){const b=R(2,15)*2,h=R(2,12);return num(`A triangle has base ${b} cm and height ${h} cm. Area in cm²?`,b*h/2)}const r=R(2,12);return num(`A circle has radius ${r} cm. Area in cm² to 1 d.p.? (use the π button value)`,Math.PI*r*r,.0501)}],
-angles:[7,y=>{if(y<=8){const a=R(30,80),b=R(30,80);return num(`Two angles in a triangle are ${a}° and ${b}°. Find the third angle.`,180-a-b)}const n=R(5,12);return num(`Find the sum of the interior angles of a polygon with ${n} sides, in degrees.`,(n-2)*180)}],
-pythag:[9,y=>{const k=R(1,3),[a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]);return Math.random()<.5?num(`A right-angled triangle has shorter sides ${a*k} cm and ${b*k} cm. Find the hypotenuse in cm.`,c*k):num(`A right-angled triangle has hypotenuse ${c*k} cm and one shorter side ${a*k} cm. Find the other side in cm.`,b*k)}],
-trig:[10,y=>{const h=R(5,20),th=pick([30,45,60]);return num(`A right-angled triangle has hypotenuse ${h} cm and an angle of ${th}°. Find the side opposite the angle, to 1 d.p.`,h*Math.sin(th*Math.PI/180),.0501)}],
-mean:[7,y=>{let a;do{a=[R(2,30),R(2,30),R(2,30),R(2,30)]}while(a.reduce((x,y)=>x+y)%4);return num(`Find the mean of ${a.join(", ")}.`,a.reduce((x,y)=>x+y)/4)}],
-frac:[7,y=>{const d=pick([3,4,5,6,8]),n=pick([2,3,4,5,7].filter(v=>v<d&&gcd(v,d)==1)),k=R(2,12);return num(`Find ${n}/${d} of ${d*k}.`,n*k)}],
-ratio:[7,y=>{let a,b;do{a=R(1,5);b=a+R(1,4)}while(gcd(a,b)>1);const k=R(3,20);return num(`£${(a+b)*k} is shared in the ratio ${a} : ${b}. How much is the larger share, in £?`,b*k)}],
-prob:[7,y=>{const p=R(1,9),n=R(2,20)*10;return num(`The probability of winning is 0.${p}. How many wins would you expect in ${n} games?`,p*n/10)}],
-nth:[7,y=>{const d=R(2,9),c=R(1,9),n=R(10,50);return num(`A sequence starts ${[1,2,3,4].map(i=>d*i+c).join(", ")}. Find term number ${n}.`,d*n+c)}],
-revpc:[9,y=>{const o=R(2,20)*20,p=pick([10,20,25,30,40]);return num(`After a ${p}% reduction, a coat costs £${o*(100-p)/100}. What was the original price, in £?`,o)}],
-compound:[11,y=>{const P=R(2,20)*100,r=pick([2,3,4,5]),n=R(2,5);return num(`£${P} is invested at ${r}% compound interest per year. How much after ${n} years? (£, 2 d.p.)`,P*Math.pow(1+r/100,n),.00501)}],
-speed:[7,y=>{const s=R(2,20),tm=R(2,10);return num(`A car travels ${s*tm} m in ${tm} s. What is its speed in m/s?`,s)}],
-density:[8,y=>{const d=R(2,9),v=R(2,15);return num(`An object has mass ${d*v} g and volume ${v} cm³. Find its density in g/cm³.`,d)}],
-work:[9,y=>{const f=R(2,40),d=R(2,15);return num(`A force of ${f} N moves an object ${d} m. How much work is done, in J?`,f*d)}],
-moment:[9,y=>{const f=R(2,50),d=R(1,10);return num(`A ${f} N force acts ${d} m from a pivot. Find the moment in Nm.`,f*d)}],
-ohm:[9,y=>{const i=R(1,6),r=R(2,20),v=i*r,k=R(0,2);return k==0?num(`A resistor of ${r} Ω carries ${i} A. What is the potential difference in V?`,v):k==1?num(`${v} V is applied across a ${r} Ω resistor. What is the current in A?`,i):num(`${v} V drives ${i} A through a resistor. What is the resistance in Ω?`,r)}],
-wave:[9,y=>{const f=R(2,20),l=R(2,10);return num(`A wave has frequency ${f} Hz and wavelength ${l} m. Find the wave speed in m/s.`,f*l)}],
-pressure:[10,y=>{const a=R(1,10),p=R(2,30);return num(`A force of ${p*a} N acts on an area of ${a} m². What is the pressure in Pa?`,p)}],
-ke:[10,y=>{const m=2*R(1,8),v=R(2,12);return num(`A ${m} kg object moves at ${v} m/s. Find its kinetic energy in J.`,m/2*v*v)}],
-shc:[11,y=>{const m=R(1,5),d=R(5,40);return num(`How much energy (J) heats ${m} kg of water by ${d} °C? (c = 4200 J/kg°C)`,m*4200*d)}]
+arith:[7,y=>{if(y<=8){const a=R(12,99),b=R(3,12),u=a%10,h=a-u;return nm(`${a} × ${b} = ?`,a*b,`Split ${a} into ${h} and ${u}.\n${h} × ${b} = ${h*b}\n${u} × ${b} = ${u*b}\n${h*b} + ${u*b} = ${a*b}`)}const a=R(2,15),b=R(2,9),c=R(1,30);return nm(`−${a} × ${b} + ${c} = ?`,-a*b+c,`Multiply first: −${a} × ${b} = −${a*b}\nThen add: −${a*b} + ${c} = ${ng(c-a*b)}`)}],
+bidmas:[7,y=>{const a=R(2,20),b=R(2,9),c=R(2,9),d=R(1,5);return y<9?nm(`${a} + ${b} × ${c} = ?`,a+b*c,`Multiply before adding.\n${b} × ${c} = ${b*c}\n${a} + ${b*c} = ${a+b*c}`):nm(`(${b} + ${d})² − ${a} × ${c} = ?`,(b+d)**2-a*c,`Brackets: ${b} + ${d} = ${b+d}\nPower: ${b+d}² = ${(b+d)**2}\nMultiply: ${a} × ${c} = ${a*c}\nSubtract: ${(b+d)**2} − ${a*c} = ${ng((b+d)**2-a*c)}`)}],
+negatives:[7,y=>{const a=R(2,15),b=R(a+1,30);return Math.random()<.5?nm(`${a} − ${b} = ?`,a-b,`${b} is ${b-a} more than ${a}, so you go ${b-a} below zero: ${ng(a-b)}`):nm(`−${a} − (−${b}) = ?`,b-a,`Taking away a negative means add.\n−${a} + ${b} = ${b-a}`)}],
+rounding:[7,y=>{const n=R(1000,99999)/1000,d=y<9?1:2,a=Number(n.toFixed(d));return nm(`Round ${n.toFixed(3)} to ${d} decimal place${d>1?"s":""}.`,a,`Keep ${d} digit${d>1?"s":""} after the point, then look at the next one.\n5 or more rounds up, so the answer is ${a.toFixed(d)}`,0,a.toFixed(d))}],
+hcf:[7,y=>{let a,b;const g=R(2,12);do{a=R(2,9);b=R(2,9)}while(a==b||gcd(a,b)>1);return Math.random()<.5?nm(`Find the highest common factor of ${g*a} and ${g*b}.`,g,`${g*a} = ${g} × ${a}\n${g*b} = ${g} × ${b}\n${a} and ${b} share nothing else, so the HCF is ${g}`):nm(`Find the lowest common multiple of ${a} and ${b}.`,a*b,`${a} and ${b} have no common factor, so the LCM is ${a} × ${b} = ${a*b}`)}],
+roots:[8,y=>{const n=R(3,15),c=R(2,5);return Math.random()<.6?nm(`√${n*n} = ?`,n,`${n} × ${n} = ${n*n}, so √${n*n} = ${n}`):nm(`${c}³ = ?`,c**3,`${c} × ${c} × ${c} = ${c**3}`)}],
+standard:[9,y=>{const m=R(11,99)/10,p=R(3,8),n=Math.round(m*10**p);return nm(`${n.toLocaleString("en-GB")} in standard form is ${m} × 10^?  Give the power.`,p,`Count how many places the point moves to make ${m}.\nIt moves ${p} places, so the power is ${p}`)}],
+indices:[9,y=>{const b=R(2,9),m=R(2,8),n=R(2,8);return y<10?nm(`${b}^${m} × ${b}^${n} = ${b}^?  Give the power.`,m+n,`Same base, multiplying: add the powers.\n${m} + ${n} = ${m+n}`):nm(`(${b}^${m})^${n} = ${b}^?  Give the power.`,m*n,`A power of a power: multiply the powers.\n${m} × ${n} = ${m*n}`)}],
+negidx:[10,y=>{const b=R(2,6),p=R(1,2),v=b**p;return nm(`Write ${b}^−${p} as a fraction.`,1/v,`A negative power means "one over".\n${b}^−${p} = 1 / ${b}^${p} = 1/${v}`,1e-9,"1/"+v)},"H"],
+surds:[10,y=>{const k=R(2,7),r=pick([2,3,5,7]);return nm(`√${k*k*r} = k√${r}. Find k.`,k,`Look for a square factor.\n${k*k*r} = ${k*k} × ${r}\n√${k*k} = ${k}, so k = ${k}`)},"H"],
+frac:[7,y=>{const d=pick([3,4,5,6,8]),n=pick([2,3,4,5,7].filter(v=>v<d&&gcd(v,d)==1)),k=R(2,12);return nm(`Find ${n}/${d} of ${d*k}.`,n*k,`Divide by the bottom: ${d*k} ÷ ${d} = ${k}\nTimes by the top: ${k} × ${n} = ${n*k}`)}],
+fracadd:[8,y=>{let b,d;do{b=R(2,8);d=R(2,8)}while(b==d);const a=R(1,b-1),c=R(1,d-1),top=a*d+c*b,bot=b*d,g=gcd(top,bot);return nm(`${a}/${b} + ${c}/${d} = ?  Answer as a fraction.`,top/bot,`Make the bottoms the same (${bot}).\n${a}/${b} = ${a*d}/${bot}\n${c}/${d} = ${c*b}/${bot}\nAdd the tops: ${top}/${bot}${g>1?" = "+top/g+"/"+bot/g:""}`,1e-9,bot/g==1?""+top/g:top/g+"/"+bot/g)}],
+percent:[7,y=>{const p=pick([5,10,15,20,25,30,40,60,75]),n=R(2,40)*20;return nm(`Find ${p}% of ${n}.`,p*n/100,`1% of ${n} is ${f2(n/100)}\n${p} × ${f2(n/100)} = ${p*n/100}`)}],
+pchange:[8,y=>{const o=R(2,30)*20,p=pick([5,10,15,20,25,50]),up=Math.random()<.5,n=o*(100+(up?p:-p))/100;return nm(`A price goes ${up?"up":"down"} from £${o} to £${n}. What is the percentage ${up?"increase":"decrease"}?`,p,`Change = £${Math.abs(n-o)}\nDivide by the ORIGINAL: ${Math.abs(n-o)} ÷ ${o} = ${p/100}\n× 100 = ${p}%`)}],
+revpc:[9,y=>{const o=R(2,20)*20,p=pick([10,20,25,30,40]),n=o*(100-p)/100;return nm(`After a ${p}% reduction, a coat costs £${n}. What was the original price, in £?`,o,`£${n} is ${100-p}% of the original.\n1% = ${n} ÷ ${100-p} = ${f2(o/100)}\n100% = £${o}`)}],
+ratio:[7,y=>{let a,b;do{a=R(1,5);b=a+R(1,4)}while(gcd(a,b)>1);const k=R(3,20);return nm(`£${(a+b)*k} is shared in the ratio ${a} : ${b}. How much is the larger share, in £?`,b*k,`Parts: ${a} + ${b} = ${a+b}\n1 part = ${(a+b)*k} ÷ ${a+b} = £${k}\nLarger share = ${b} × ${k} = £${b*k}`)}],
+recipe:[7,y=>{const p=R(2,6),each=R(2,9)*10,q=p+R(1,8);return nm(`A recipe for ${p} people uses ${p*each} g of rice. How many grams for ${q} people?`,q*each,`1 person: ${p*each} ÷ ${p} = ${each} g\n${q} people: ${each} × ${q} = ${q*each} g`)}],
+inverse:[10,y=>{const x=R(2,6),m=R(2,6),k=R(1,6)*x*x*m*m;return nm(`y is inversely proportional to x². When x = ${x}, y = ${k/(x*x)}. Find y when x = ${x*m}.`,k/(x*x*m*m),`y = k / x²\nk = ${k/(x*x)} × ${x}² = ${k}\ny = ${k} ÷ ${x*m}² = ${k/(x*x*m*m)}`)},"H"],
+algebra:[7,y=>{if(y<=8){const x=R(2,12),a=R(2,9),b=R(1,20);return nm(`Solve ${a}x + ${b} = ${a*x+b}`,x,`Take ${b} from both sides: ${a}x = ${a*x}\nDivide by ${a}: x = ${x}`)}const x=R(-5,10),a=R(4,9),c=R(1,3),b=R(1,15),d=b+(a-c)*x;return nm(tidy(`Solve ${a}x ${t(b)} = ${c}x ${t(d)}`),x,tidy(`Take ${c}x from both sides: ${a-c}x ${t(b)} = ${ng(d)}\nTake ${b} from both sides: ${a-c}x = ${ng(d-b)}\nDivide by ${a-c}: x = ${ng(x)}`))}],
+subst:[7,y=>{const a=R(2,9),b=R(2,9),m=R(2,6),n=R(2,6);return y<9?nm(`If a = ${a} and b = ${b}, find ${m}a + ${n}b.`,m*a+n*b,`${m} × ${a} = ${m*a}\n${n} × ${b} = ${n*b}\n${m*a} + ${n*b} = ${m*a+n*b}`):nm(`If a = −${a} and b = ${b}, find a² − ${n}b.`,a*a-n*b,`(−${a})² = ${a*a} (a square is positive)\n${n} × ${b} = ${n*b}\n${a*a} − ${n*b} = ${ng(a*a-n*b)}`)}],
+expand:[8,y=>{const a=R(2,9),b=R(2,9);if(y<10)return nm(`Expand ${a}(x + ${b}). What is the number on its own?`,a*b,`${a} × x = ${a}x\n${a} × ${b} = ${a*b}\nSo ${a}x + ${a*b}`);return nm(`Expand (x + ${a})(x + ${b}). What is the number in front of x?`,a+b,`x² + ${b}x + ${a}x + ${a*b}\n= x² + ${a+b}x + ${a*b}`)}],
+simul:[10,y=>{const x=R(1,9),z=R(1,9),a=R(2,5);return nm(`${a}x + y = ${a*x+z}\nx + y = ${x+z}\nFind x.`,x,`Subtract the second from the first:\n${a-1}x = ${(a-1)*x}\nx = ${x}`)}],
+quadratic:[10,y=>{const r1=R(-6,3),r2=r1+R(1,6),fc=r=>r>0?`(x − ${r})`:r<0?`(x + ${-r})`:"x";return nm(tidy(`x² ${t(-(r1+r2))}x ${t(r1*r2)} = 0. Find the smaller solution.`),r1,`Factorise: ${fc(r1)}${fc(r2)} = 0\nSo x = ${ng(r1)} or x = ${ng(r2)}\nSmaller: ${ng(r1)}`)}],
+quadratic2:[11,y=>{const a=pick([2,3,5]),r=R(1,6),p=R(1,a*3);const q=p%a?p:p+1,B=-(a*r)+q,C=-r*q;return nm(tidy(`${a}x² ${t(B)}x ${t(C)} = 0. Find the positive solution.`),r,`Factorise: (${a}x + ${q})(x − ${r}) = 0\nx = −${q}/${a} or x = ${r}\nPositive: ${r}`)},"H"],
+functions:[10,y=>{const a=R(2,6),b=R(1,9),x=R(2,6);return nm(`f(x) = ${a}x + ${b} and g(x) = x². Find fg(${x}).`,a*x*x+b,`Do g first: g(${x}) = ${x*x}\nThen f: ${a} × ${x*x} + ${b} = ${a*x*x+b}`)},"H"],
+nth:[7,y=>{const d=R(2,9),c=R(1,9),n=R(10,50);return nm(`A sequence starts ${[1,2,3,4].map(i=>d*i+c).join(", ")}. Find term number ${n}.`,d*n+c,`It goes up in ${d}s, so the nth term is ${d}n + ${c}\n${d} × ${n} + ${c} = ${d*n+c}`)}],
+gradient:[8,y=>{const x1=R(-3,4),y1=R(-5,5),dx=R(1,5),m=pick([-4,-3,-2,-1,1,2,3,4,5]);return nm(`Find the gradient of the line through (${x1}, ${y1}) and (${x1+dx}, ${y1+m*dx}).`,m,`Change in y: ${ng(y1+m*dx)} − ${ng(y1)} = ${ng(m*dx)}\nChange in x: ${dx}\nGradient = ${ng(m*dx)} ÷ ${dx} = ${ng(m)}`)}],
+circle:[10,y=>{const r=R(2,15);return nm(`A circle has equation x² + y² = ${r*r}. What is its radius?`,r,`x² + y² = r²\nr = √${r*r} = ${r}`)},"H"],
+area:[7,y=>{if(y<=8){const b=R(2,15)*2,h=R(2,12);return nm(`A triangle has base ${b} cm and height ${h} cm. Area in cm²?`,b*h/2,`½ × base × height\n½ × ${b} × ${h} = ${b*h/2} cm²`)}const r=R(2,12);return nm(`A circle has radius ${r} cm. Area in cm² to 1 d.p.? (use the π button value)`,Math.PI*r*r,`π × r²\nπ × ${r*r} = ${(Math.PI*r*r).toFixed(1)} cm²`,.0501)}],
+perimeter:[7,y=>{const a=R(3,25),b=R(2,20);return nm(`A rectangle is ${a} cm by ${b} cm. What is its perimeter in cm?`,2*(a+b),`Add all four sides: ${a} + ${b} + ${a} + ${b} = ${2*(a+b)} cm`)}],
+volume:[8,y=>{const a=R(2,12),b=R(2,10),c=R(2,9);return nm(`A cuboid is ${a} cm × ${b} cm × ${c} cm. Volume in cm³?`,a*b*c,`length × width × height\n${a} × ${b} × ${c} = ${a*b*c} cm³`)}],
+circum:[9,y=>{const d=R(3,30);return nm(`A circle has diameter ${d} cm. Circumference in cm to 1 d.p.?`,Math.PI*d,`π × diameter\nπ × ${d} = ${(Math.PI*d).toFixed(1)} cm`,.0501)}],
+angles:[7,y=>{if(y<=8){const a=R(30,80),b=R(30,80);return nm(`Two angles in a triangle are ${a}° and ${b}°. Find the third angle.`,180-a-b,`Angles in a triangle add to 180°\n180 − ${a} − ${b} = ${180-a-b}°`)}const n=R(5,12);return nm(`Find the sum of the interior angles of a polygon with ${n} sides, in degrees.`,(n-2)*180,`(sides − 2) × 180\n${n-2} × 180 = ${(n-2)*180}°`)}],
+pythag:[9,y=>{const k=R(1,3),[a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]).map(v=>v*k);return Math.random()<.5?nm(`A right-angled triangle has shorter sides ${a} cm and ${b} cm. Find the hypotenuse in cm.`,c,`a² + b² = c²\n${a*a} + ${b*b} = ${c*c}\n√${c*c} = ${c} cm`):nm(`A right-angled triangle has hypotenuse ${c} cm and one shorter side ${a} cm. Find the other side in cm.`,b,`Subtract for a shorter side.\n${c*c} − ${a*a} = ${b*b}\n√${b*b} = ${b} cm`)}],
+trig:[10,y=>{const h=R(5,20),th=pick([30,45,60]),v=h*Math.sin(th*Math.PI/180);return nm(`A right-angled triangle has hypotenuse ${h} cm and an angle of ${th}°. Find the side opposite the angle, to 1 d.p.`,v,`SOH: opposite = hypotenuse × sin(angle)\n${h} × sin ${th}° = ${v.toFixed(1)} cm`,.0501)}],
+trigarea:[10,y=>{const a=R(4,15),b=R(4,15),C=pick([30,40,50,65,70,110]),v=.5*a*b*Math.sin(C*Math.PI/180);return nm(`A triangle has sides ${a} cm and ${b} cm with ${C}° between them. Area in cm² to 1 d.p.?`,v,`Area = ½ab sin C\n½ × ${a} × ${b} × sin ${C}° = ${v.toFixed(1)} cm²`,.0501)},"H"],
+cosine:[11,y=>{const a=R(4,12),b=R(4,12),C=pick([40,50,70,100,120]),v=Math.sqrt(a*a+b*b-2*a*b*Math.cos(C*Math.PI/180));return nm(`A triangle has sides ${a} cm and ${b} cm with ${C}° between them. Find the third side in cm to 1 d.p.`,v,`c² = a² + b² − 2ab cos C\nc² = ${a*a} + ${b*b} − ${2*a*b} × cos ${C}°\nc = ${v.toFixed(1)} cm`,.0501)},"H"],
+mean:[7,y=>{let a;do{a=[R(2,30),R(2,30),R(2,30),R(2,30)]}while(a.reduce((x,y)=>x+y)%4);const s=a.reduce((x,y)=>x+y);return nm(`Find the mean of ${a.join(", ")}.`,s/4,`Add them: ${s}\nDivide by how many (4): ${s/4}`)}],
+median:[7,y=>{const a=[R(1,30),R(1,30),R(1,30),R(1,30),R(1,30)],s=[...a].sort((p,q)=>p-q),m=Math.random()<.5;return m?nm(`Find the median of ${a.join(", ")}.`,s[2],`In order: ${s.join(", ")}\nThe middle one is ${s[2]}`):nm(`Find the range of ${a.join(", ")}.`,s[4]-s[0],`Biggest − smallest\n${s[4]} − ${s[0]} = ${s[4]-s[0]}`)}],
+prob:[7,y=>{const p=R(1,9),n=R(2,20)*10;return nm(`The probability of winning is 0.${p}. How many wins would you expect in ${n} games?`,p*n/10,`probability × tries\n0.${p} × ${n} = ${p*n/10}`)}],
+noreplace:[10,y=>{const r=R(3,6),b=R(2,6),n=r+b,top=r*(r-1),bot=n*(n-1),g=gcd(top,bot);return nm(`A bag has ${r} red and ${b} blue counters. Two are taken without replacing. P(both red)? Answer as a fraction.`,top/bot,`First red: ${r}/${n}\nSecond red: ${r-1}/${n-1}\nMultiply: ${top}/${bot} = ${top/g}/${bot/g}`,1e-9,top/g+"/"+bot/g)},"H"],
+money:[7,y=>{const h=R(5,30),r=R(8,14);return nm(`You earn £${r} an hour and work ${h} hours. How much do you earn, in £?`,r*h,`${r} × ${h} = £${r*h}`)}],
+simple:[8,y=>{const P=R(2,20)*100,r=R(2,6),n=R(2,5);return nm(`£${P} earns ${r}% simple interest a year. How much interest after ${n} years, in £?`,P*r*n/100,`1 year: ${r}% of ${P} = £${P*r/100}\n${n} years: £${P*r/100} × ${n} = £${P*r*n/100}`)}],
+compound:[10,y=>{const P=R(2,20)*100,r=pick([2,3,4,5]),n=R(2,4),v=P*(1+r/100)**n;return nm(`£${P} is invested at ${r}% compound interest per year. How much after ${n} years? (£, 2 d.p.)`,v,`Multiplier: 1.0${r}\n${P} × 1.0${r}^${n} = £${v.toFixed(2)}`,.00501)}],
+speed:[7,y=>{const s=R(2,20),tm=R(2,10);return nm(`A car travels ${s*tm} m in ${tm} s. What is its speed in m/s?`,s,`speed = distance ÷ time\n${s*tm} ÷ ${tm} = ${s} m/s`)}],
+weight:[7,y=>{const m=R(2,90);return nm(`What is the weight in N of a ${m} kg object? (g = 10 N/kg)`,m*10,`W = m × g\n${m} × 10 = ${m*10} N`)}],
+accel:[9,y=>{const a=R(2,8),tm=R(2,9),u=R(0,10),v=u+a*tm;return nm(`A bike speeds up from ${u} m/s to ${v} m/s in ${tm} s. Acceleration in m/s²?`,a,`a = change in speed ÷ time\n(${v} − ${u}) ÷ ${tm} = ${a} m/s²`)}],
+newton:[9,y=>{const m=R(2,50),a=R(2,9);return nm(`What force (N) gives a ${m} kg mass an acceleration of ${a} m/s²?`,m*a,`F = m × a\n${m} × ${a} = ${m*a} N`)}],
+suvat:[10,y=>{const u=R(0,6),a=R(1,4),v=u+2*R(1,5),s=(v*v-u*u)/(2*a);if(!Number.isInteger(s*2))return G.suvat[1](y);return nm(`A car goes from ${u} m/s to ${v} m/s at ${a} m/s². How far does it travel, in m?`,s,`v² = u² + 2as, so s = (v² − u²) ÷ 2a\n(${v*v} − ${u*u}) ÷ ${2*a} = ${s} m`,.001)},"H"],
+momentum:[10,y=>{const m=R(2,30),v=R(2,20);return nm(`What is the momentum of a ${m} kg object moving at ${v} m/s, in kg m/s?`,m*v,`p = m × v\n${m} × ${v} = ${m*v} kg m/s`)},"H"],
+moment:[9,y=>{const f=R(2,50),d=R(1,10);return nm(`A ${f} N force acts ${d} m from a pivot. Find the moment in Nm.`,f*d,`moment = force × distance\n${f} × ${d} = ${f*d} Nm`)}],
+pressure:[10,y=>{const a=R(1,10),p=R(2,30);return nm(`A force of ${p*a} N acts on an area of ${a} m². What is the pressure in Pa?`,p,`P = F ÷ A\n${p*a} ÷ ${a} = ${p} Pa`)}],
+work:[8,y=>{const f=R(2,40),d=R(2,15);return nm(`A force of ${f} N moves an object ${d} m. How much work is done, in J?`,f*d,`work = force × distance\n${f} × ${d} = ${f*d} J`)}],
+power:[9,y=>{const p=R(5,200),s=R(2,20);return nm(`A motor transfers ${p*s} J in ${s} s. What is its power in W?`,p,`P = E ÷ t\n${p*s} ÷ ${s} = ${p} W`)}],
+efficiency:[8,y=>{const tot=R(2,20)*20,p=pick([20,25,40,50,60,75,80]);return nm(`A device is given ${tot} J and ${tot*p/100} J is useful. What is its efficiency, in %?`,p,`useful ÷ total × 100\n${tot*p/100} ÷ ${tot} × 100 = ${p}%`)}],
+ke:[10,y=>{const m=2*R(1,8),v=R(2,12);return nm(`A ${m} kg object moves at ${v} m/s. Find its kinetic energy in J.`,m/2*v*v,`KE = ½mv²\n½ × ${m} × ${v*v} = ${m/2*v*v} J`)}],
+gpe:[9,y=>{const m=R(2,20),h=R(2,15);return nm(`A ${m} kg box is lifted ${h} m. Gravitational energy gained in J? (g = 10 N/kg)`,m*10*h,`E = mgh\n${m} × 10 × ${h} = ${m*10*h} J`)}],
+ohm:[9,y=>{const i=R(1,6),r=R(2,20),v=i*r,k=R(0,2);return k==0?nm(`A resistor of ${r} Ω carries ${i} A. What is the potential difference in V?`,v,`V = I × R\n${i} × ${r} = ${v} V`):k==1?nm(`${v} V is applied across a ${r} Ω resistor. What is the current in A?`,i,`I = V ÷ R\n${v} ÷ ${r} = ${i} A`):nm(`${v} V drives ${i} A through a resistor. What is the resistance in Ω?`,r,`R = V ÷ I\n${v} ÷ ${i} = ${r} Ω`)}],
+charge:[9,y=>{const i=R(2,8),s=R(5,60);return nm(`A current of ${i} A flows for ${s} s. How much charge passes, in C?`,i*s,`Q = I × t\n${i} × ${s} = ${i*s} C`)}],
+epower:[9,y=>{const v=pick([6,12,24,230]),i=R(2,10);return nm(`A heater on ${v} V draws ${i} A. What is its power in W?`,v*i,`P = V × I\n${v} × ${i} = ${v*i} W`)}],
+transformer:[11,y=>{const np=pick([100,200,400]),k=R(2,6),vp=pick([6,12,23]);return nm(`A transformer has ${np} turns in and ${np*k} turns out. Input is ${vp} V. Output in V?`,vp*k,`Vs ÷ Vp = Ns ÷ Np\n${np*k} ÷ ${np} = ${k}\n${vp} × ${k} = ${vp*k} V`)},"H"],
+wave:[9,y=>{const f=R(2,20),l=R(2,10);return nm(`A wave has frequency ${f} Hz and wavelength ${l} m. Find the wave speed in m/s.`,f*l,`v = f × λ\n${f} × ${l} = ${f*l} m/s`)}],
+density:[8,y=>{const d=R(2,9),v=R(2,15);return nm(`An object has mass ${d*v} g and volume ${v} cm³. Find its density in g/cm³.`,d,`density = mass ÷ volume\n${d*v} ÷ ${v} = ${d} g/cm³`)}],
+shc:[10,y=>{const m=R(1,5),d=R(5,40);return nm(`How much energy (J) heats ${m} kg of water by ${d} °C? (c = 4200 J/kg°C)`,m*4200*d,`E = mcΔθ\n${m} × 4200 × ${d} = ${m*4200*d} J`)}],
+neutrons:[9,y=>{const [n,z,a]=pick([["carbon",6,12],["sodium",11,23],["aluminium",13,27],["chlorine",17,35],["potassium",19,39],["iron",26,56],["fluorine",9,19]]);return nm(`An atom of ${n} has atomic number ${z} and mass number ${a}. How many neutrons?`,a-z,`neutrons = mass number − atomic number\n${a} − ${z} = ${a-z}`)}],
+mr:[10,y=>{const [f,v,w]=pick([["H₂O",18,"2×1 + 16"],["CO₂",44,"12 + 2×16"],["CaCO₃",100,"40 + 12 + 3×16"],["NaCl",58.5,"23 + 35.5"],["MgO",40,"24 + 16"],["NH₃",17,"14 + 3×1"],["CH₄",16,"12 + 4×1"],["H₂SO₄",98,"2×1 + 32 + 4×16"]]);return nm(`Find the relative formula mass of ${f}. (H=1, C=12, N=14, O=16, Na=23, Mg=24, S=32, Cl=35.5, Ca=40)`,v,`Add up every atom: ${w} = ${v}`)}],
+moles:[10,y=>{const [f,v]=pick([["water (Mr 18)",18],["carbon dioxide (Mr 44)",44],["calcium carbonate (Mr 100)",100],["magnesium oxide (Mr 40)",40]]),n=R(2,9);return nm(`How many moles are in ${v*n} g of ${f}?`,n,`moles = mass ÷ Mr\n${v*n} ÷ ${v} = ${n} mol`)},"H"],
+conc:[10,y=>{const v=pick([2,4,5]),c=R(2,30);return nm(`${c*v} g of salt is dissolved in ${v} dm³ of water. Concentration in g/dm³?`,c,`concentration = mass ÷ volume\n${c*v} ÷ ${v} = ${c} g/dm³`)}],
+magnify:[8,y=>{const real=R(2,9),m=pick([10,40,100,400]);return nm(`A cell is really ${real} µm wide. In a picture it is ${real*m} µm wide. What is the magnification?`,m,`magnification = image size ÷ real size\n${real*m} ÷ ${real} = × ${m}`)}]
 };
-const MC=`7|What is the powerhouse of the cell?|Mitochondria|Nucleus|Ribosome|Cell wall
-7|Which gas do plants take in for photosynthesis?|Carbon dioxide|Oxygen|Nitrogen|Hydrogen
-7|What is the chemical symbol for sodium?|Na|So|S|Sd
-7|Which state of matter has a fixed volume but no fixed shape?|Liquid|Solid|Gas|Plasma
-8|What is the pH of a neutral solution?|7|0|1|14
-8|Which organ system includes the heart and blood vessels?|Circulatory|Digestive|Nervous|Respiratory
-8|Which is a unit of energy?|Joule|Newton|Watt|Pascal
-9|What type of bond forms by sharing electrons?|Covalent|Ionic|Metallic|Hydrogen
-9|Which particle has a negative charge?|Electron|Proton|Neutron|Nucleus
-9|What is the charge of a neutron?|Neutral|Positive|Negative|Variable
-10|Which process moves water across a partially permeable membrane?|Osmosis|Diffusion|Active transport|Respiration
-10|What is the word equation for aerobic respiration?|Glucose + oxygen → carbon dioxide + water|Glucose → lactic acid|Carbon dioxide + water → glucose + oxygen|Oxygen + water → glucose
-10|Which gas is produced when a metal reacts with acid?|Hydrogen|Oxygen|Carbon dioxide|Chlorine
-11|What is the name of the reaction that releases energy to the surroundings?|Exothermic|Endothermic|Neutralisation|Displacement
-11|Which radiation is the most ionising?|Alpha|Beta|Gamma|X-ray
-11|What is the relative atomic mass of carbon-12?|12|6|14|24`.split("\n").map(l=>{const p=l.split("|");return{min:+p[0],q:p[1],a:p[2],o:p.slice(2)}});
+const MC=`7|cells|What is the powerhouse of the cell?|Mitochondria|Nucleus|Ribosome|Cell wall|Mitochondria are where aerobic respiration releases energy.
+7|cells|Which part of a cell controls what it does?|Nucleus|Cytoplasm|Cell membrane|Vacuole|The nucleus holds the DNA, which carries the instructions.
+7|cells|Which part do plant cells have that animal cells do not?|Cell wall|Nucleus|Cytoplasm|Cell membrane|Plant cells have a cellulose wall for support.
+7|cells|Where does photosynthesis happen in a plant cell?|Chloroplasts|Mitochondria|Nucleus|Ribosomes|Chloroplasts contain chlorophyll, which absorbs light.
+8|cells|Which part of a cell makes proteins?|Ribosome|Vacuole|Cell wall|Chloroplast|Ribosomes join amino acids together into proteins.
+9|cells|Which type of cell has no nucleus?|Bacterial cell|Muscle cell|Root hair cell|Nerve cell|Bacteria are prokaryotes: their DNA floats in the cytoplasm.
+9|cells|What type of cell division makes two identical cells?|Mitosis|Meiosis|Fertilisation|Differentiation|Mitosis is used for growth and repair.
+10|cells|Which process moves water across a partially permeable membrane?|Osmosis|Diffusion|Active transport|Respiration|Osmosis is water moving from a dilute to a more concentrated solution.
+10|cells|Which process moves substances against a concentration gradient?|Active transport|Diffusion|Osmosis|Evaporation|Going against the gradient needs energy from respiration.
+11H|cells|How many chromosomes are in a normal human sperm cell?|23|46|92|22|Meiosis halves the number, so fertilisation restores 46.
+7|body|Which organ pumps blood around the body?|Heart|Lungs|Liver|Kidney|The heart is a muscular pump.
+7|body|Where does gas exchange happen in the lungs?|Alveoli|Trachea|Ribs|Diaphragm|Alveoli are tiny air sacs with a huge surface area.
+8|body|Which organ system includes the heart and blood vessels?|Circulatory|Digestive|Nervous|Respiratory|Circulation means moving blood around.
+8|body|Which blood cells carry oxygen?|Red blood cells|White blood cells|Platelets|Plasma cells|Red cells contain haemoglobin, which binds oxygen.
+8|body|Which enzyme group breaks down starch?|Amylase|Protease|Lipase|Insulin|Amylase turns starch into sugars.
+9|body|What is the word equation for aerobic respiration?|Glucose + oxygen → carbon dioxide + water|Glucose → lactic acid|Carbon dioxide + water → glucose + oxygen|Oxygen + water → glucose|Aerobic means with oxygen.
+9|body|What do muscles make during anaerobic respiration?|Lactic acid|Ethanol|Oxygen|Starch|Without enough oxygen, glucose turns into lactic acid.
+9|body|Which blood vessels carry blood back to the heart?|Veins|Arteries|Capillaries|Nerves|Arteries go away from the heart, veins come back.
+10|body|Which hormone lowers blood sugar?|Insulin|Glucagon|Adrenaline|Oestrogen|Insulin makes cells take glucose out of the blood.
+10|body|Which kind of pathogen causes measles?|Virus|Bacterium|Fungus|Protist|Measles is viral, so antibiotics do not work on it.
+11|body|What do vaccines help your body make more quickly next time?|Antibodies|Antibiotics|Red blood cells|Hormones|Memory cells respond fast when the same pathogen returns.
+11H|body|Which part of the brain controls heart rate and breathing?|Medulla|Cerebellum|Cerebral cortex|Retina|The medulla handles automatic actions.
+11H|body|Which hormone triggers the release of an egg?|LH|FSH|Progesterone|Testosterone|A surge of luteinising hormone causes ovulation.
+7|ecology|Which gas do plants take in for photosynthesis?|Carbon dioxide|Oxygen|Nitrogen|Hydrogen|Photosynthesis uses carbon dioxide and water.
+7|ecology|What do plant roots mainly take in?|Water and minerals|Sunlight|Glucose|Oxygen only|Roots absorb water and mineral ions from soil.
+7|ecology|What is at the start of most food chains?|A producer|A predator|A decomposer|A consumer|Producers, usually plants, make their own food.
+8|ecology|Which living things break down dead material?|Decomposers|Producers|Herbivores|Predators|Bacteria and fungi recycle nutrients.
+8|ecology|What is pollination?|Moving pollen to a stigma|Seeds spreading|A seed starting to grow|A flower dying|Pollen must reach the stigma before fertilisation.
+9|ecology|Which tissue carries water up a plant?|Xylem|Phloem|Stomata|Cuticle|Xylem carries water; phloem carries sugars.
+9|ecology|What are all the populations in one area called?|A community|A habitat|A species|An ecosystem|A community is every living population there; add the non-living parts for an ecosystem.
+10|ecology|What is the loss of water vapour from leaves called?|Transpiration|Translocation|Respiration|Condensation|Water evaporates and leaves through the stomata.
+10|ecology|Which is an abiotic factor?|Light intensity|Predators|Disease|Food supply|Abiotic means non-living.
+11|ecology|Who is linked with the theory of natural selection?|Charles Darwin|Gregor Mendel|Isaac Newton|Louis Pasteur|Darwin explained how helpful features get passed on.
+11H|ecology|Which bacteria turn nitrogen gas into nitrogen compounds?|Nitrogen-fixing|Denitrifying|Decay|Disease|They often live in root nodules of peas and beans.
+7|atoms|What is the chemical symbol for sodium?|Na|So|S|Sd|Na comes from the Latin name, natrium.
+7|atoms|What is a substance made of only one type of atom?|An element|A compound|A mixture|A solution|Elements cannot be broken down chemically.
+7|atoms|What is the chemical symbol for iron?|Fe|I|Ir|In|Fe comes from the Latin ferrum.
+8|atoms|Which is a compound?|Water|Oxygen|Gold|Air|Water is hydrogen and oxygen chemically joined; air is a mixture.
+9|atoms|Which particle has a negative charge?|Electron|Proton|Neutron|Nucleus|Electrons are negative, protons positive, neutrons neutral.
+9|atoms|What is the charge of a neutron?|Neutral|Positive|Negative|Variable|Neutron sounds like neutral.
+9|atoms|What does the atomic number tell you?|Number of protons|Number of neutrons|Protons plus neutrons|Number of shells|The number of protons decides which element it is.
+9|atoms|What type of bond forms by sharing electrons?|Covalent|Ionic|Metallic|Hydrogen|Ionic bonding transfers electrons; covalent shares them.
+10|atoms|What are atoms of one element with different neutron numbers?|Isotopes|Ions|Molecules|Compounds|Same protons, different neutrons.
+10|atoms|Which group contains the noble gases?|Group 0|Group 1|Group 7|Group 2|They have full outer shells, so they barely react.
+10|atoms|What bonding is in sodium chloride?|Ionic|Covalent|Metallic|None|A metal gives an electron to a non-metal.
+11H|atoms|Why can graphite conduct electricity?|It has delocalised electrons|It contains ions|It is a metal|It has four bonds per atom|Each carbon bonds three times, leaving one electron free.
+7|reactions|What is the pH of a neutral solution?|7|0|1|14|Below 7 is acid, above 7 is alkali.
+7|reactions|What colour is universal indicator in a strong acid?|Red|Green|Purple|Blue|Red for strong acid, green for neutral, purple for strong alkali.
+8|reactions|Which gas is produced when a metal reacts with acid?|Hydrogen|Oxygen|Carbon dioxide|Chlorine|metal + acid → salt + hydrogen
+8|reactions|What is formed when an acid and an alkali react?|Salt and water|Salt and hydrogen|Carbon dioxide only|Oxygen and water|This is neutralisation.
+9|reactions|Which gas is made when an acid reacts with a carbonate?|Carbon dioxide|Hydrogen|Oxygen|Nitrogen|acid + carbonate → salt + water + carbon dioxide
+9|reactions|What is it called when a substance gains oxygen?|Oxidation|Reduction|Neutralisation|Decomposition|Gaining oxygen is oxidation.
+10|reactions|What is the name of a reaction that releases energy to the surroundings?|Exothermic|Endothermic|Reversible|Displacement|Exo means out.
+10|reactions|What does a catalyst do?|Speeds up a reaction without being used up|Gets used up first|Makes more product|Raises the temperature|It gives a route with lower activation energy.
+11|reactions|What happens to reaction rate if temperature rises?|It goes up|It goes down|It stays the same|It stops|Particles collide more often and with more energy.
+11H|reactions|In electrolysis, where do positive ions go?|Cathode|Anode|Electrolyte surface|Power supply|The cathode is negative, so it attracts positive ions.
+11H|reactions|In terms of electrons, what is reduction?|Gain of electrons|Loss of electrons|Sharing electrons|Gain of protons|OIL RIG: reduction is gain.
+7|materials|Which method separates sand from water?|Filtration|Distillation|Chromatography|Evaporation|Sand does not dissolve, so the filter catches it.
+7|materials|Which method gets salt from salty water?|Evaporation|Filtration|Sieving|Magnetism|The water evaporates and leaves the salt.
+8|materials|Which rock forms from cooled magma?|Igneous|Sedimentary|Metamorphic|Limestone|Igneous means made from molten rock.
+8|materials|Which method separates the dyes in ink?|Chromatography|Filtration|Sieving|Decanting|Different dyes travel different distances up the paper.
+9|materials|Which gas makes up most of the air?|Nitrogen|Oxygen|Carbon dioxide|Argon|Air is about 78% nitrogen.
+10|materials|How is crude oil separated?|Fractional distillation|Filtration|Electrolysis|Chromatography|Its hydrocarbons have different boiling points.
+11|materials|Which is a greenhouse gas?|Methane|Nitrogen|Argon|Helium|Methane traps heat that the Earth gives out.
+11H|materials|Which conditions are used in the Haber process?|About 450 °C and 200 atmospheres|Room temperature and pressure|1500 °C and 1 atmosphere|0 °C and 500 atmospheres|A compromise between yield, rate and cost.
+7|forces|What unit is force measured in?|Newton|Joule|Watt|Kilogram|Named after Isaac Newton.
+7|forces|Which force slows things that rub together?|Friction|Gravity|Magnetism|Upthrust|Friction acts against sliding.
+8|forces|If forces on a moving object are balanced, what happens?|It keeps a steady velocity|It stops at once|It speeds up|It turns|No resultant force means no change in motion.
+9|forces|Which of these is a vector?|Velocity|Speed|Mass|Temperature|A vector has a direction as well as a size.
+10|forces|What does the gradient of a distance-time graph show?|Speed|Acceleration|Distance|Force|Gradient is distance ÷ time.
+11H|forces|What does the area under a velocity-time graph show?|Distance travelled|Acceleration|Force|Power|velocity × time = distance.
+7|energy|Which is a renewable energy source?|Wind|Coal|Oil|Natural gas|Wind will not run out.
+8|energy|Which is a unit of energy?|Joule|Newton|Watt|Pascal|Watts measure power: joules per second.
+8|energy|What energy store does a stretched spring have?|Elastic potential|Kinetic|Nuclear|Chemical|Stretching stores energy that is released when let go.
+9|energy|Can energy be created or destroyed?|No, only transferred|Yes, by burning|Yes, by friction|Only in space|This is conservation of energy.
+10|energy|How does heat mainly travel through a solid metal?|Conduction|Convection|Radiation|Evaporation|Free electrons carry energy through the metal.
+10|matter|What happens to particles when a solid is heated?|They vibrate more|They get bigger|They stop moving|They disappear|More energy means more movement.
+7|matter|Which state of matter has a fixed volume but no fixed shape?|Liquid|Solid|Gas|Plasma|Liquid particles are close but can slide past each other.
+7|matter|What is the change from liquid to gas called?|Evaporation|Condensation|Freezing|Melting|Particles escape from the liquid.
+8|matter|What is the change from gas to liquid called?|Condensation|Sublimation|Boiling|Melting|Cooling gas particles come back together.
+9|matter|Which radiation is the most ionising?|Alpha|Beta|Gamma|X-ray|Alpha particles are big and highly charged.
+11|matter|What is half-life?|Time for half the unstable nuclei to decay|Half the time to decay fully|Time for mass to double|Half the atom's age|The activity halves each half-life.
+11H|matter|What is the splitting of a large nucleus called?|Fission|Fusion|Ionisation|Evaporation|Fusion is joining; fission is splitting.
+7|waves|Which can not travel through a vacuum?|Sound|Light|Radio waves|Infrared|Sound needs particles to pass the vibration on.
+7|waves|What is needed for a current to flow?|A complete circuit|An open switch|An insulator|A magnet|Charge needs a full loop.
+8|waves|How is an ammeter connected?|In series|In parallel|Across the battery only|It is not connected|It measures the current passing through it.
+8|waves|What happens when light bounces off a mirror?|Reflection|Refraction|Absorption|Diffraction|The angle in equals the angle out.
+9|waves|What is it called when light bends entering glass?|Refraction|Reflection|Dispersion only|Conduction|Light changes speed, so it changes direction.
+10|waves|Which electromagnetic wave has the highest frequency?|Gamma|Radio|Microwave|Visible light|Gamma has the shortest wavelength.
+10|waves|What is UK mains voltage?|230 V|12 V|110 V|1000 V|UK mains is about 230 V at 50 Hz.
+11H|waves|Which waves can not travel through liquids?|Transverse S-waves|Longitudinal P-waves|Sound waves|Pressure waves|S-waves missing on the far side show the outer core is liquid.
+7|space|What does the Earth orbit?|The Sun|The Moon|Mars|A black hole|One orbit takes a year.
+7|space|What causes day and night?|Earth spinning on its axis|Earth orbiting the Sun|The Moon moving|The Sun spinning|One spin takes about 24 hours.
+8|space|What causes the seasons?|The tilt of Earth's axis|Distance from the Moon|Earth spinning faster|Clouds|The tilt changes how directly sunlight hits.
+9|space|What is our galaxy called?|The Milky Way|Andromeda|The Solar System|Orion|The Sun is one of billions of stars in it.
+10|space|What keeps planets in orbit?|Gravity|Friction|Magnetism|Air pressure|Gravity pulls them towards the Sun.
+11|space|What does red-shift of distant galaxies suggest?|The universe is expanding|The universe is shrinking|Stars are cooling|Light is slowing down|Their light is stretched because they move away.`.split("\n").map(l=>{const p=l.split("|");return{min:parseInt(p[0]),hi:p[0].endsWith("H"),t:p[1],q:p[2],a:p[3],o:p.slice(3,7),why:p[7]}});
 const TUT={
-frac:["Fractions of amounts","Divide by the bottom, then multiply by the top. 3/4 of 20: 20 ÷ 4 = 5, then 5 × 3 = 15."],
-ratio:["Ratio","Add the parts, divide the total by that, then multiply. £20 in the ratio 2 : 3 is 5 parts, so 1 part = £4 and the shares are £8 and £12."],
-prob:["Expected results","Expected number = probability × number of tries. A 0.2 chance over 50 tries: 0.2 × 50 = 10."],
-nth:["Sequences","Find the jump, then nth term = jump × n + (first term − jump). 5, 8, 11: the jump is 3, so 3n + 2."],
-revpc:["Reverse percentages","Work out what percentage is left, find 1%, then × 100. After 20% off it costs £40: 80% = £40, so 100% = £50."],
-arith:["Multiplying","Break it up: 14 × 6 = (10 × 6) + (4 × 6) = 60 + 24 = 84. Negative × positive = negative, then add the last number."],
-percent:["Percentages","Find 10% by dividing by 10, then build up. 30% of 80: 10% = 8, so 30% = 24."],
-indices:["Indices","Same base, multiply: add the powers (2³ × 2⁴ = 2⁷). Power of a power: multiply the powers ((2³)⁴ = 2¹²)."],
-algebra:["Solving equations","Do the same to both sides. 3x + 4 = 19 → subtract 4: 3x = 15 → divide by 3: x = 5. With x on both sides, collect the x terms on one side first."],
-quadratic:["Quadratics","Find two numbers that multiply to the last number and add to the middle one. x² + 5x + 6 = (x + 2)(x + 3), so x = −2 or −3."],
-gradient:["Gradient","Gradient = change in y ÷ change in x. From (1, 2) to (3, 8): 6 ÷ 2 = 3."],
-area:["Area","Triangle = ½ × base × height. Circle = π × r². Always square the radius first."],
-angles:["Angles","Angles in a triangle add to 180°. Polygon with n sides: (n − 2) × 180°."],
-pythag:["Pythagoras","a² + b² = c², where c is the longest side. 3 and 4: 9 + 16 = 25, so c = 5. For a shorter side, subtract: c² − a²."],
-trig:["Trigonometry","SOH CAH TOA. Opposite = Hypotenuse × sin(angle). Check your calculator is in degree mode."],
-mean:["Mean","Add all the numbers, then divide by how many there are."],
-compound:["Compound interest","Multiply by (1 + rate/100) once for each year. 5% for 3 years: × 1.05³."],
-speed:["Speed","Speed = distance ÷ time. Triangle: D on top, S and T below."],
-density:["Density","Density = mass ÷ volume. Check your units match."],
-work:["Work done","Work done = force × distance. Measured in joules (J)."],
-moment:["Moments","Moment = force × perpendicular distance from the pivot. Unit: Nm."],
-ohm:["Ohm’s law","V = I × R. Cover the one you want in the triangle: V on top, I and R below."],
-wave:["Wave speed","v = f × λ. Speed = frequency × wavelength."],
-pressure:["Pressure","Pressure = force ÷ area. Unit: pascals (Pa)."],
-ke:["Kinetic energy","KE = ½ × m × v². Square the speed first, then multiply by half the mass."],
-shc:["Specific heat capacity","Energy = mass × c × temperature change. Just multiply all three."],
+arith:["Multiplying","Break it up: 14 × 6 = (10 × 6) + (4 × 6) = 60 + 24 = 84."],
+bidmas:["Order of operations","Brackets, then powers, then × and ÷, then + and −."],
+negatives:["Negative numbers","Taking away a negative is the same as adding."],
+rounding:["Rounding","Look at the next digit. 5 or more rounds up."],
+hcf:["Factors and multiples","HCF: the biggest number that divides both. LCM: the smallest number both go into."],
+roots:["Powers and roots","A square root undoes squaring. Cubed means × itself three times."],
+standard:["Standard form","A number from 1 to 10, × a power of 10."],
+indices:["Indices","Same base, multiply: add the powers. Power of a power: multiply them."],
+negidx:["Negative powers","a^−n = 1 / a^n."],
+surds:["Surds","Take out the biggest square factor: √50 = √25 × √2 = 5√2."],
+frac:["Fractions of amounts","Divide by the bottom, then multiply by the top."],
+fracadd:["Adding fractions","Make the bottoms match, then add the tops only."],
+percent:["Percentages","Find 10% or 1%, then build up."],
+pchange:["Percentage change","change ÷ original × 100."],
+revpc:["Reverse percentages","Work out what percentage is left, find 1%, then × 100."],
+ratio:["Ratio","Add the parts, divide the total by that, then multiply."],
+recipe:["Direct proportion","Find the amount for one, then multiply."],
+inverse:["Inverse proportion","y = k / x². Find k first."],
+algebra:["Solving equations","Do the same to both sides."],
+subst:["Substitution","Swap each letter for its number, using brackets for negatives."],
+expand:["Expanding brackets","Multiply everything inside by everything outside."],
+simul:["Simultaneous equations","Subtract one equation from the other to remove a letter."],
+quadratic:["Quadratics","Find two numbers that multiply to the last number and add to the middle one."],
+quadratic2:["Harder quadratics","Factorise into two brackets, then set each to zero."],
+functions:["Composite functions","fg(x) means do g first, then f."],
+nth:["Sequences","nth term = jump × n + (first term − jump)."],
+gradient:["Gradient","change in y ÷ change in x."],
+circle:["Circle graphs","x² + y² = r² is a circle centred on (0, 0)."],
+area:["Area","Triangle = ½ × base × height. Circle = π × r²."],
+perimeter:["Perimeter","The distance all the way round."],
+volume:["Volume","Cuboid = length × width × height."],
+circum:["Circumference","π × diameter."],
+angles:["Angles","Triangle: 180°. Polygon with n sides: (n − 2) × 180°."],
+pythag:["Pythagoras","a² + b² = c², where c is the longest side."],
+trig:["Trigonometry","SOH CAH TOA. Use degree mode."],
+trigarea:["Area with sine","Area = ½ab sin C."],
+cosine:["Cosine rule","c² = a² + b² − 2ab cos C."],
+mean:["Mean","Add them all, divide by how many."],
+median:["Median and range","Median: the middle once in order. Range: biggest − smallest."],
+prob:["Expected results","probability × number of tries."],
+noreplace:["Without replacement","The second chance has one fewer counter. Multiply along the branch."],
+money:["Pay","hourly rate × hours."],
+simple:["Simple interest","The same interest every year."],
+compound:["Compound interest","× (1 + rate/100) once for each year."],
+speed:["Speed","speed = distance ÷ time."],
+weight:["Weight","W = m × g. Weight is a force, in newtons."],
+accel:["Acceleration","change in speed ÷ time."],
+newton:["Newton’s second law","F = m × a."],
+suvat:["Motion","v² = u² + 2as."],
+momentum:["Momentum","p = m × v."],
+moment:["Moments","force × distance from the pivot."],
+pressure:["Pressure","force ÷ area. Unit: Pa."],
+work:["Work done","force × distance, in joules."],
+power:["Power","energy ÷ time, in watts."],
+efficiency:["Efficiency","useful energy ÷ total energy × 100."],
+ke:["Kinetic energy","½ × m × v². Square the speed first."],
+gpe:["Gravitational energy","E = m × g × h."],
+ohm:["Ohm’s law","V = I × R."],
+charge:["Charge","Q = I × t."],
+epower:["Electrical power","P = V × I."],
+transformer:["Transformers","Voltage changes in the same ratio as the turns."],
+wave:["Wave speed","v = f × λ."],
+density:["Density","mass ÷ volume."],
+shc:["Specific heat capacity","E = mass × c × temperature change."],
+neutrons:["Atoms","neutrons = mass number − atomic number."],
+mr:["Formula mass","Add the mass of every atom in the formula."],
+moles:["Moles","moles = mass ÷ Mr."],
+conc:["Concentration","mass ÷ volume."],
+magnify:["Magnification","image size ÷ real size."],
 mc:["Science facts","Cross out the answers you know are wrong first, then pick the best one left."]};
 const TOPICS=[
-{n:"Number",s:"Maths",g:["arith","percent","indices","mean"]},
-{n:"Algebra",s:"Maths",g:["algebra","quadratic","gradient","nth"]},
-{n:"Fractions, Ratio & Chance",s:"Maths",g:["frac","ratio","prob"]},
-{n:"Shape & Trigonometry",s:"Maths",g:["area","angles","pythag","trig"]},
-{n:"Finance & Growth",s:"Maths",g:["percent","revpc","compound"]},
-{n:"Forces & Energy",s:"Science",g:["speed","work","moment","pressure","ke"]},
-{n:"Electricity & Waves",s:"Science",g:["ohm","wave"]},
-{n:"Matter & Heat",s:"Science",g:["density","shc"]},
-{n:"Biology & Chemistry Facts",s:"Science",g:["mc"]}];
-function avail(tp,y){return tp.g.filter(k=>k=="mc"?MC.some(m=>m.min<=y):G[k][0]<=y)}
+{n:"Number",s:"Maths",g:["arith","bidmas","negatives","rounding","hcf"]},
+{n:"Powers & Roots",s:"Maths",g:["roots","indices","standard","negidx","surds"]},
+{n:"Fractions",s:"Maths",g:["frac","fracadd"]},
+{n:"Percentages",s:"Maths",g:["percent","pchange","revpc"]},
+{n:"Ratio & Proportion",s:"Maths",g:["ratio","recipe","inverse"]},
+{n:"Algebra",s:"Maths",g:["subst","expand","algebra","simul"]},
+{n:"Quadratics & Functions",s:"Maths",g:["quadratic","quadratic2","functions"]},
+{n:"Sequences & Graphs",s:"Maths",g:["nth","gradient","circle"]},
+{n:"Area & Volume",s:"Maths",g:["area","perimeter","volume","circum"]},
+{n:"Angles & Trigonometry",s:"Maths",g:["angles","pythag","trig","trigarea","cosine"]},
+{n:"Chance & Data",s:"Maths",g:["mean","median","prob","noreplace"]},
+{n:"Money",s:"Maths",g:["money","simple","compound","percent"]},
+{n:"Biology: Cells",s:"Science",g:["magnify"],f:"cells",tip:"Know each part of a cell and its job."},
+{n:"Biology: Body & Health",s:"Science",g:[],f:"body",tip:"Think: which organ system, and what does it move or make?"},
+{n:"Biology: Plants & Ecology",s:"Science",g:[],f:"ecology",tip:"Plants make food; everything else depends on it."},
+{n:"Chemistry: Atoms",s:"Science",g:["neutrons","mr"],f:"atoms",tip:"Protons decide the element. Electrons do the bonding."},
+{n:"Chemistry: Reactions",s:"Science",g:["moles","conc"],f:"reactions",tip:"Learn the general acid equations."},
+{n:"Chemistry: Materials & Earth",s:"Science",g:[],f:"materials",tip:"Ask what property is different: that is what separates them."},
+{n:"Physics: Forces & Motion",s:"Science",g:["speed","weight","accel","newton","suvat","momentum","moment","pressure"],f:"forces",tip:""},
+{n:"Physics: Energy",s:"Science",g:["work","power","efficiency","ke","gpe"],f:"energy",tip:""},
+{n:"Physics: Electricity & Waves",s:"Science",g:["ohm","charge","epower","transformer","wave"],f:"waves",tip:""},
+{n:"Physics: Matter",s:"Science",g:["density","shc"],f:"matter",tip:""},
+{n:"Physics: Space",s:"Science",g:[],f:"space",tip:""}];
+/* Foundation / Higher (Years 10 and 11 only) */
+const hiOK=y=>y>=10&&!(me&&me.tier=="F");
+const gOK=(k,y)=>!!G[k]&&G[k][0]<=y&&(G[k][2]!="H"||hiOK(y));
+const mOK=(m,y)=>m.min<=y&&(!m.hi||hiOK(y));
+function avail(tp,y){const l=tp.g.filter(k=>k=="mc"||gOK(k,y));if(tp.f&&MC.some(m=>m.t==tp.f&&mOK(m,y)))l.push("mc");return l}
+/* mostly this year's and last year's facts, some older ones for recap */
+function mcPick(l,y){const n=l.filter(m=>m.min>=y-1);return pick(n.length&&Math.random()<.7?n:l)}
+const mcQ=m=>({q:m.q,mc:shuf(m.o),a:m.a,k:"mc",w:m.why});
 /* weak topics: miss = +2, correct = -1; saved on this device per account. mc facts are tracked per question */
 const wkGet=()=>store.get("rh_wk_"+me.name)||{};
 function wkMark(q,good){const d=wkGet(),k=q.k=="mc"?"mc:"+q.q:q.k;if(good){if(!d[k])return;if(--d[k]<=0)delete d[k]}else d[k]=Math.min(8,(d[k]||0)+2);store.set("rh_wk_"+me.name,d)}
-function wkKeys(sb,y){return Object.keys(wkGet()).filter(k=>{if(k.startsWith("mc:"))return sb=="Science"&&MC.some(m=>m.q==k.slice(3)&&m.min<=y);return G[k]&&G[k][0]<=y&&TOPICS.some(t=>t.s==sb&&t.g.includes(k))})}
+function wkKeys(sb,y){return Object.keys(wkGet()).filter(k=>{if(k.startsWith("mc:"))return sb=="Science"&&MC.some(m=>m.q==k.slice(3)&&mOK(m,y));return gOK(k,y)&&TOPICS.some(t=>t.s==sb&&t.g.includes(k))})}
+/* missed questions come back: 2 days later, then 5 days after that, then they are done */
+const rvDay=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const rvGet=()=>store.get("rh_rv_"+me.name)||{};
+function rvMark(q,good,sb){const d=rvGet(),id=q.k+"|"+q.q,e=d[id],n=rvDay();
+ if(!good){d[id]={q:q.q,a:q.a,tol:q.tol||0,as:q.as,mc:q.mc,w:q.w,k:q.k,s:sb,box:0,due:n+2};const ks=Object.keys(d);if(ks.length>60)delete d[ks[0]]}
+ else if(e&&e.due<=n){if(++e.box>=2)delete d[id];else e.due=n+5}else return;
+ store.set("rh_rv_"+me.name,d)}
+const rvList=(sb,due)=>Object.values(rvGet()).filter(e=>e.s==sb&&(e.due<=rvDay())==due);
 function wkQ(tp,y){const d=wkGet(),a=wkKeys(tp.s,y),l=a.length?a:tp.keys;let r=Math.random()*l.reduce((n,k)=>n+(d[k]||1),0);const k=l.find(x=>(r-=d[x]||1)<0)||l[0];
- if(k.startsWith("mc:")){const m=MC.find(m=>m.q==k.slice(3));return{q:m.q,mc:shuf(m.o),a:m.a,k:"mc"}}return{...G[k][1](y),k}}
-function makeQ(tp,y){if(tp.keys)return wkQ(tp,y);const ks=avail(tp,y),k=pick(ks);
- if(k=="mc"){const m=pick(MC.filter(m=>m.min<=y));return{q:m.q,mc:shuf(m.o),a:m.a,k:"mc"}}
+ if(k.startsWith("mc:"))return mcQ(MC.find(m=>m.q==k.slice(3)));return{...G[k][1](y),k}}
+function makeQ(tp,y){if(tp.keys)return wkQ(tp,y);const ks=avail(tp,y);let k=pick(ks);
+ if(tp.f&&ks.includes("mc"))k=ks.length==1||Math.random()<.6?"mc":pick(ks.filter(x=>x!="mc"));
+ if(k=="mc")return mcQ(mcPick(MC.filter(m=>(!tp.f||m.t==tp.f)&&mOK(m,y)),y));
  return{...G[k][1](y),k}}
 /* ---------- hashing (works even where crypto.subtle is missing, e.g. plain http in Safari) ---------- */
 function sha256js(str){const K=[],Hh=[];for(let n=2,c=0;c<64;n++){let p=1;for(let d=2;d*d<=n;d++)if(n%d==0){p=0;break}if(p){if(c<8)Hh[c]=(Math.pow(n,.5)%1*4294967296)|0;K[c]=(Math.pow(n,1/3)%1*4294967296)|0;c++}}
@@ -2216,39 +2415,43 @@ function shapes3d(root){root.append(gbar("3D Shapes"));
   raf=requestAnimationFrame(draw)};
  const box=el("div");box.style.paddingTop="8px";box.append(cv,info,bar);root.append(box);show(0);draw();return()=>cancelAnimationFrame(raf)}
 function learn(){const c=el("div","card");c.append(el("b",0,"Your year"));const yr=el("div","yrs");yr.style.marginTop="8px";
- [7,8,9,10,11].forEach(v=>{const b=el("button",v==me.year?"on":"","Year "+v);b.onclick=()=>{me.year=v;save();render()};yr.append(b)});c.append(yr);app.append(c);
+ [7,8,9,10,11].forEach(v=>{const b=el("button",v==me.year?"on":"","Year "+v);b.onclick=()=>{me.year=v;save();render()};yr.append(b)});c.append(yr);
+ if(me.year>=10){const tr=el("div","yrs");[["F","Foundation"],["H","Higher"]].forEach(([k,l])=>{const b=el("button",(me.tier=="F"?"F":"H")==k?"on":"",l);b.onclick=()=>{me.tier=k;save();render()};tr.append(b)});c.append(tr)}app.append(c);
  app.append(questCard());
  {const b=el("button","p w","🧊 3D Shapes");b.onclick=()=>openGame(shapes3d);app.append(b)}
  {const pc=el("div","card");pc.append(el("b",0,"🎮 Game unlock: "+(me.progress||0)+"/"+UNLOCK_AT+" questions"));const pb=el("div","bar"),pi=el("i");pi.style.width=Math.min(100,(me.progress||0)*100/UNLOCK_AT)+"%";pb.append(pi);pc.append(pb);app.append(pc)}
  {const sw=el("div","tabs");[["Maths","➗ Maths"],["Science","🧪 Science"]].forEach(([k,l])=>{const b=el("button",subj==k?"on":"",l);b.onclick=()=>{subj=k;render()};sw.append(b)});app.append(sw)}
  [subj].forEach(s=>{app.append(el("h2",0,s));
+  {const due=rvList(s,true),later=rvList(s,false).length;if(due.length){const b=el("button","p w","🔁 Questions you missed ("+due.length+")");b.onclick=()=>{const list=shuf(due).slice(0,10);sess={tp:{n:"Missed questions",s,g:[...new Set(list.map(e=>e.k))],rv:1},list,n:list.length,i:0,ok:0,xp:0,q:rvQ(list[0]),done:false,streak:0,lives:3,tut:false};render()};app.append(b)}
+   else if(later)app.append(el("div","mu","🔁 "+later+" missed question"+(later>1?"s":"")+" coming back in a few days."))}
   const wk=wkKeys(s,me.year);if(wk.length){const names=[...new Set(wk.map(k=>k.startsWith("mc:")?TUT.mc[0]:TUT[k][0]))],b=el("button","p w","🎯 Practise weak topics");b.onclick=()=>{const tp={n:"Weak topics",s,keys:wk,g:[...new Set(wk.map(k=>k.startsWith("mc:")?"mc":k))]};sess={tp,i:0,ok:0,xp:0,q:makeQ(tp,me.year),done:false,streak:0,lives:3,tut:true};render()};app.append(b,el("div","mu",names.join(", ")))}
   else app.append(el("div","mu","🎯 Questions you get wrong will show up here to practise."));
   const g=el("div","grid");
   TOPICS.filter(x=>x.s==s&&avail(x,me.year).length).forEach(tp=>{const b=el("button","topic");b.append(el("b",0,tp.n),el("span","mu","10 new questions"));b.onclick=()=>{sess={tp,i:0,ok:0,xp:0,q:makeQ(tp,me.year),done:false,streak:0,lives:3,tut:true};render()};g.append(b)});app.append(g)});
  const st=el("div","mu","Answered "+me.answered+" · Correct "+me.correct+(me.answered?" ("+Math.round(100*me.correct/me.answered)+"%)":""));st.style.margin="16px 0";app.append(st)}
-function quiz(){const s=sess;const c=el("div","card"),sd=dev=="pc"?mkSide():c;
+const rvQ=e=>({q:e.q,a:e.a,tol:e.tol,as:e.as,mc:e.mc&&shuf(e.mc),w:e.w,k:e.k});
+function quiz(){const s=sess,N=s.n||10;const c=el("div","card"),sd=dev=="pc"?mkSide():c;
  if(s.tut){sd.append(el("h2",0,"📖 Quick lesson: "+s.tp.n),el("div","mu","Read these tips, then you get 3 hearts. Wrong answers cost a heart. Question 10 is a BOSS worth double XP!"));
-  avail(s.tp,me.year).forEach(k=>{const d=el("div","card hint");d.append(el("b",0,TUT[k][0]),el("div",0,TUT[k][1]));c.append(d)});
+  avail(s.tp,me.year).forEach(k=>{const tu=k=="mc"&&s.tp.tip?["Science facts",s.tp.tip]:TUT[k];const d=el("div","card hint");d.append(el("b",0,tu[0]),el("div",0,tu[1]));c.append(d)});
   const b=el("button","p w","Start! ❤️❤️❤️");b.onclick=()=>{s.tut=false;render()};c.append(b);app.append(c);return}
- if(s.i>=10){if(!s.qd){s.qd=1;if(s.lives>0)qAdd("sess",1);save()}sd.append(el("h1",0,s.lives<=0?"💔 Out of hearts":"🏆 Session complete"));c.append(el("p",0,"You got "+s.ok+" right and earned "+s.xp+" XP."));
+ if(s.i>=N){if(!s.qd){s.qd=1;if(s.lives>0&&N==10)qAdd("sess",1);save()}sd.append(el("h1",0,s.lives<=0?"💔 Out of hearts":"🏆 Session complete"));c.append(el("p",0,"You got "+s.ok+" right and earned "+s.xp+" XP."));
   const b=el("button","p w","Back to topics");b.onclick=async()=>{sess=null;await save();render()};c.append(b);app.append(c);return}
- const boss=s.i==9,top=el("div","top");const hr=el("span",0,"❤️".repeat(Math.max(s.lives,0))+"🖤".repeat(3-Math.max(s.lives,0)));
- top.append(hr,el("span","pill",s.xp+" XP"));const bar=el("div","bar"),pi=el("i");pi.style.width=s.i*10+"%";bar.append(pi);
- sd.append(top,bar,el("div","mu",(boss?"👹 BOSS QUESTION (double XP)":s.tp.n+" · "+(s.i+1)+"/10")+(s.streak>1?"  🔥"+s.streak:"")));c.append(el("div","q",s.q.q));
+ const boss=N==10&&s.i==9,top=el("div","top");const hr=el("span",0,"❤️".repeat(Math.max(s.lives,0))+"🖤".repeat(3-Math.max(s.lives,0)));
+ top.append(hr,el("span","pill",s.xp+" XP"));const bar=el("div","bar"),pi=el("i");pi.style.width=s.i*100/N+"%";bar.append(pi);
+ sd.append(top,bar,el("div","mu",(boss?"👹 BOSS QUESTION (double XP)":s.tp.n+" · "+(s.i+1)+"/"+N)+(s.streak>1?"  🔥"+s.streak:"")));c.append(el("div","q",s.q.q));
  const hint=el("div","card hint");hint.style.display="none";const tu=TUT[s.q.k];hint.append(el("b",0,"💡 "+tu[0]),el("div",0,tu[1]));
  const hb=el("button","w","💡 Show tutorial");hb.onclick=()=>{hint.style.display="block"};
  const fb=el("div","fb");const nxt=el("button","p w","Next");nxt.style.display="none";
- const finish=(good,msg)=>{s.done=true;const tapd=c.querySelector(".opt.ok,.opt.no")||c.querySelector("input");wkMark(s.q,good);me.answered++;me.progress=(me.progress||0)+1;qAdd("ans",1);
-  if(good){me.correct++;s.ok++;s.streak++;qAdd("ok",1);qAdd("str",s.streak,1);if(boss)qAdd("boss",1);let x=10+Math.min(s.streak-1,5)*2;if(boss)x*=2;s.xp+=x;addXP(x);msg="✅ Correct! +"+x+" XP";sfxRight(s.streak,boss);c.style.position="relative";{const f=el("div","jxp","+"+x+(s.streak>2?" 🔥":""));c.append(f);setTimeout(()=>f.remove(),1000)}if(tapd)anim(tapd,"jok");setTimeout(()=>anim(top.lastChild,"jok"),620)}else{sfxWrong();anim(c,"jno");s.streak=0;s.lives--;hint.style.display="block";hr.textContent="❤️".repeat(Math.max(s.lives,0))+"🖤".repeat(3-Math.max(s.lives,0));anim(hr,"jin")}
+ const finish=(good,msg)=>{s.done=true;const tapd=c.querySelector(".opt.ok,.opt.no")||c.querySelector("input");wkMark(s.q,good);rvMark(s.q,good,s.tp.s);me.answered++;me.progress=(me.progress||0)+1;qAdd("ans",1);
+  if(good){me.correct++;s.ok++;s.streak++;qAdd("ok",1);qAdd("str",s.streak,1);if(boss)qAdd("boss",1);let x=10+Math.min(s.streak-1,5)*2;if(boss)x*=2;s.xp+=x;addXP(x);msg="✅ Correct! +"+x+" XP";sfxRight(s.streak,boss);c.style.position="relative";{const f=el("div","jxp","+"+x+(s.streak>2?" 🔥":""));c.append(f);setTimeout(()=>f.remove(),1000)}if(tapd)anim(tapd,"jok");setTimeout(()=>anim(top.lastChild,"jok"),620)}else{sfxWrong();anim(c,"jno");s.streak=0;s.lives--;if(s.q.w){const so=el("div","card hint");so.style.whiteSpace="pre-line";so.append(el("b",0,"✏️ How to get it"),el("div",0,s.q.w));c.insertBefore(so,nxt)}else hint.style.display="block";hr.textContent="❤️".repeat(Math.max(s.lives,0))+"🖤".repeat(3-Math.max(s.lives,0));anim(hr,"jin")}
   if(me.progress>=UNLOCK_AT){me.progress-=UNLOCK_AT;const u=Date.now()+432e5;if(u>(me.unlock||0)){me.unlock=u;msg+="  🎮 Games unlocked for 12 hours!"}}
-  save();fb.textContent=msg;fb.style.color=good?"var(--ok)":"var(--bad)";nxt.style.display="block";anim(nxt,"jin");anim(fb,"jin");hb.style.display="none";pi.style.transition="width .35s cubic-bezier(.2,1.4,.4,1)";pi.style.width=(s.i+1)*10+"%";top.lastChild.textContent=s.xp+" XP"};
- nxt.onclick=()=>{s.i=s.lives<=0?10:s.i+1;s.q=s.i<10?makeQ(s.tp,me.year):null;s.done=false;render()};
+  save();fb.textContent=msg;fb.style.color=good?"var(--ok)":"var(--bad)";nxt.style.display="block";anim(nxt,"jin");anim(fb,"jin");hb.style.display="none";pi.style.transition="width .35s cubic-bezier(.2,1.4,.4,1)";pi.style.width=(s.i+1)*100/N+"%";top.lastChild.textContent=s.xp+" XP"};
+ nxt.onclick=()=>{s.i=s.lives<=0?N:s.i+1;s.q=s.i<N?s.list?rvQ(s.list[s.i]):makeQ(s.tp,me.year):null;s.done=false;render()};
  if(s.q.mc){const bs=s.q.mc.map(o=>{const b=el("button","opt",o);b.onclick=()=>{if(s.done)return;const good=o==s.q.a;b.classList.add(good?"ok":"no");if(!good)bs.find(x=>x.textContent==s.q.a).classList.add("ok");finish(good,"Not quite. The answer is "+s.q.a)};c.append(b);return b})}
  else{const inp=el("input");inp.type="text";inp.inputMode="decimal";inp.placeholder="Your answer";inp.autocomplete="off";c.append(inp);
   const pm=el("button","","± Minus");pm.style.cssText="margin:8px 0;padding:8px 16px";pm.onpointerdown=e=>e.preventDefault();pm.onclick=()=>{if(s.done)return;inp.value=/^[-−]/.test(inp.value)?inp.value.slice(1):"-"+inp.value;inp.focus()};c.append(pm);
   const chk=el("button","p w","Check");const run=()=>{if(s.done)return;const v=numIn(inp.value),say=m=>{fb.textContent=m;fb.style.color="var(--bad)"};if(isNaN(v))return say("Type a number first.");const df=Math.abs(v-s.q.a),good=df<=s.q.tol+1e-9;
-   if(!good&&s.q.tol&&!s.q.nr&&df<=(s.q.tol>.03?.15:.02)){s.q.nr=1;return say("So close! Check your rounding and try once more.")}finish(good,"Not quite. The answer is "+(Number.isInteger(s.q.a)?s.q.a:s.q.a.toFixed(s.q.tol>.03?1:2)));inp.disabled=true;chk.style.display="none"};
+   if(!good&&s.q.tol&&!s.q.nr&&df<=(s.q.tol>.03?.15:.02)){s.q.nr=1;return say("So close! Check your rounding and try once more.")}finish(good,"Not quite. The answer is "+(s.q.as?s.q.as:Number.isInteger(s.q.a)?s.q.a:s.q.a.toFixed(s.q.tol>.03?1:2)));inp.disabled=true;chk.style.display="none"};
   chk.onclick=run;inp.onkeydown=e=>{if(e.key=="Enter")run()};c.append(chk);setTimeout(()=>inp.focus(),50)}
  sd.append(hb,hint);c.append(fb,nxt);const q=el("button","w","Quit session");q.style.marginTop="10px";q.onclick=async()=>{sess=null;await save();render()};sd.append(q);app.append(c)}
 function gamesMain(){const c=el("div","card"),left=(me.unlock||0)-Date.now();
@@ -5867,7 +6070,7 @@ function duelist(root){
   `<path d="M26 0H64" stroke="#7a5230" stroke-width="5"/><rect x="58" y="-12" width="22" height="24" fill="#c9cfdc"/>`,
   `<path d="M26 0H86" stroke="#7a5230" stroke-width="4"/><path d="M84-6L100 0L84 6Z" fill="#e8eefc"/>`][i%5];
  const fig=(c,w,fl)=>`<svg viewBox="0 0 110 140" width="100%" height="100%" style="overflow:visible;${fl?"transform:scaleX(-1)":""}"><g stroke="${c}" stroke-width="7" stroke-linecap="round" fill="none"><circle cx="50" cy="28" r="14" fill="${c}"/><path d="M50 44V92M50 92L34 128M50 92L66 128M50 56L32 80"/></g><g transform="translate(50 56)"><path d="M0 0L18 14" stroke="${c}" stroke-width="7" stroke-linecap="round"/><g transform="translate(18 14)">${wpn(w)}</g></g></svg>`;
- function mk(){const y=Math.min(11,Math.max(7,me&&me.year||7)),ks=Object.keys(G).filter(n=>G[n][0]<=y&&!["ratio","nth","revpc"].includes(n));
+ function mk(){const y=Math.min(11,Math.max(7,me&&me.year||7)),ks=Object.keys(G).filter(n=>gOK(n,y)&&!["ratio","nth","revpc"].includes(n));
   for(let k=0;k<40;k++){let r;try{r=G[pick(ks)][1](y)}catch(e){continue}
    if(r&&!r.tol&&Number.isInteger(r.a)){const st=r.a&&r.a%100==0?100:r.a&&r.a%10==0?10:1;return{q:r.q,a:r.a,o:opts4(r.a,st,Math.max(4,Math.ceil(Math.abs(r.a)/6/st)),r.a<0?undefined:0)}}}
   return{q:"6 × 7 = ?",a:42,o:shuf([42,36,48,40])}}
