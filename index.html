@@ -6250,7 +6250,7 @@ function mbattle(root){
   raf=requestAnimationFrame(spin)}
  function play(ffa,rv,gh,tr){base();let F=FT[sel],KT=F.kit||F.id,OF=SK[skin],gc=0,G=null;
   const cv=el("canvas");cv.style.cssText="position:absolute;left:0;bottom:0;width:100%;height:calc(100% - 54px - env(safe-area-inset-top,0px));touch-action:none";root.append(cv);
-  let W,H,foc;const c=cv.getContext("2d"),pc_=pacer(()=>resz()),resz=()=>{if(!(cine&&cine.rec))size()},size=()=>{W=cv.clientWidth||390;H=cv.clientHeight||700;const dp=capD(W,H,2)*pc_.q;cv.width=Math.ceil(W*dp/2)*2;cv.height=Math.ceil(H*dp/2)*2;c.setTransform(dp,0,0,dp,0,0);c.lineJoin="round";foc=Math.min(W*1.15,H*.95)};
+  let W,H,foc;const c=cv.getContext("2d"),pc_=pacer(()=>resz()),resz=()=>{if(!(cine&&cine.rec))size()},size=()=>{W=cv.clientWidth||390;H=cv.clientHeight||700;const dp=capD(W,H,2)*pc_.q;cv.width=Math.ceil(W*dp/2)*2;cv.height=Math.ceil(H*dp/2)*2;c.setTransform(dp,0,0,dp,0,0);c.lineJoin="round";foc=Math.min(W*1.15,H*(H<420?.78:.95))};   /* short screens: zoom out a little so the move buttons do not cover you */
   const mk=(z,col,dummy)=>({hits:0,cd:0,bcd:0,x:0,z,y:0,vx:0,vy:0,vz:0,yaw:z<0?0:Math.PI,hp:HP,col,dummy,walk:0,swing:0,hurt:0,stun:0,down:0,calm:0,block:false,iframe:0,dcd:0,n:0,wait:1,wind:0,counter:0});
   const mvs=F=>F.ape?[F.base,F.ape,F.awk,F.m3]:[F.base,F.awk];let MOVES=mvs(F);const MN=["","GOLDEN APE-ISH","FORM 4-ISH","FULL POWER-ISH"],NEED=60,setI=()=>awake>0?KT=="fs"?fph||1:1:0,up_=()=>KT=="fs"&&awake>0&&fph<3&&edit>=NEED;let dfF=null;let sv=stats(),run=0,runT=0,force=null,edit=0,perfT=0,chg=null,fph=0;let tcd={launch:0,slam:0,kick:0};
   let P=mk(-4,OF[1]||F.col),D=mk(3,"#ef4444",true),E=[D],win=null;
