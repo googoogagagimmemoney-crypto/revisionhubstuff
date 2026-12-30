@@ -31,7 +31,7 @@ input[type=text],input[type=password]{width:100%;padding:11px;border:2px solid v
 .topic{text-align:left;padding:14px}.topic b{display:block}
 .yrs{display:flex;gap:6px;flex-wrap:wrap}.yrs button{padding:8px 12px}.yrs .on{background:var(--pr);color:var(--prt);border-color:var(--pr)}
 .bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--pr)}
-.q{font-size:20px;font-weight:600;margin:6px 0 12px}
+.q{font-size:20px;font-weight:600;margin:6px 0 12px;white-space:pre-line}
 .opt{display:block;width:100%;text-align:left;margin:6px 0}
 .ok{border-color:var(--ok)!important;background:#d7f2e0!important}
 .no{border-color:var(--bad)!important;background:#fbdcdc!important}
@@ -199,7 +199,7 @@ body[data-s="Science"]{--bg:#0f6a58;--card:#13866e;--bd:#5fe3bd;--cy:#a6ff6b;--p
 background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 38px,transparent 38px 90px),linear-gradient(180deg,#14a37f 0,#0b6a63 50%,#0a3b4d 100%) fixed}
 #app h1,#app h2,#app .q,#app .pfn,#app b{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;letter-spacing:.2px}
 #app h1,#app h2,#app .q{font-style:italic;text-transform:uppercase;text-shadow:0 2px 0 rgba(0,0,0,.35)}
-#app h1{font-size:26px}#app .q{font-size:22px;line-height:1.25;text-transform:none}
+#app h1{font-size:26px}@media(max-width:400px){#app .hdl h1{font-size:19px}#app .hdl{gap:7px}}#app .q{font-size:22px;line-height:1.25;text-transform:none}
 #app .mu{color:var(--mu);font-family:Nunito,sans-serif;font-weight:700}
 #app .card{background:var(--card);border:0;border-radius:6px;padding:16px;box-shadow:0 5px 0 var(--cy),0 12px 22px rgba(0,0,0,.35);margin:14px 0 18px;position:relative}
 #app button{font-family:"Lilita One",sans-serif;font-style:italic;font-weight:400;text-transform:uppercase;letter-spacing:.4px;background:#fff;color:var(--ink);border:0;border-radius:4px;transform:skewX(-8deg);box-shadow:0 4px 0 #8d97d9,0 7px 10px rgba(0,0,0,.3);transition:transform .08s,box-shadow .08s,filter .15s;padding:11px 14px}
@@ -332,10 +332,10 @@ const num=(q,a,tol=0)=>({q,a,tol});
 const mkQ_=(q,a,w,tol=0,as)=>({q,a,tol,w,as});
 const rd2_=v=>Number(v.toFixed(2)),neg_=n=>n<0?"(−"+(-n)+")":""+n;
 const G={
-arith:[7,y=>{if(y<=8){const a=R(12,99),b=R(3,12),u=a%10,h=a-u;return mkQ_(`${a} × ${b} = ?`,a*b,`Split ${a} into ${h} and ${u}.\n${h} × ${b} = ${h*b}\n${u} × ${b} = ${u*b}\n${h*b} + ${u*b} = ${a*b}`)}const a=R(2,15),b=R(2,9),c=R(1,30);return mkQ_(`−${a} × ${b} + ${c} = ?`,-a*b+c,`Multiply first: −${a} × ${b} = −${a*b}\nThen add: −${a*b} + ${c} = ${neg_(c-a*b)}`)}],
+arith:[7,y=>{if(y<=8){const a=R(12,99),b=R(3,12),u=a%10,h=a-u;return mkQ_(`${a} × ${b} = ?`,a*b,u?`Split ${a} into ${h} and ${u}.\n${h} × ${b} = ${h*b}\n${u} × ${b} = ${u*b}\n${h*b} + ${u*b} = ${a*b}`:`${h/10} × ${b} = ${h/10*b}\nThen × 10 gives ${a*b}`)}const a=R(2,15),b=R(2,9),c=R(1,30);return mkQ_(`−${a} × ${b} + ${c} = ?`,-a*b+c,`Multiply first: −${a} × ${b} = −${a*b}\nThen add: −${a*b} + ${c} = ${neg_(c-a*b)}`)}],
 bidmas:[7,y=>{const a=R(2,20),b=R(2,9),c=R(2,9),d=R(1,5);return y<9?mkQ_(`${a} + ${b} × ${c} = ?`,a+b*c,`Multiply before adding.\n${b} × ${c} = ${b*c}\n${a} + ${b*c} = ${a+b*c}`):mkQ_(`(${b} + ${d})² − ${a} × ${c} = ?`,(b+d)**2-a*c,`Brackets: ${b} + ${d} = ${b+d}\nPower: ${b+d}² = ${(b+d)**2}\nMultiply: ${a} × ${c} = ${a*c}\nSubtract: ${(b+d)**2} − ${a*c} = ${neg_((b+d)**2-a*c)}`)}],
 negatives:[7,y=>{const a=R(2,15),b=R(a+1,30);return Math.random()<.5?mkQ_(`${a} − ${b} = ?`,a-b,`${b} is ${b-a} more than ${a}, so you go ${b-a} below zero: ${neg_(a-b)}`):mkQ_(`−${a} − (−${b}) = ?`,b-a,`Taking away a negative means add.\n−${a} + ${b} = ${b-a}`)}],
-rounding:[7,y=>{const n=R(1000,99999)/1000,d=y<9?1:2,a=Number(n.toFixed(d));return mkQ_(`Round ${n.toFixed(3)} to ${d} decimal place${d>1?"s":""}.`,a,`Keep ${d} digit${d>1?"s":""} after the point, then look at the next one.\n5 or more rounds up, so the answer is ${a.toFixed(d)}`,0,a.toFixed(d))}],
+rounding:[7,y=>{const k=R(1000,99999),n=k/1000,d=y<9?1:2,a=Number((Math.round(k/10**(3-d))/10**d).toFixed(d));return mkQ_(`Round ${n.toFixed(3)} to ${d} decimal place${d>1?"s":""}.`,a,`Keep ${d} digit${d>1?"s":""} after the point, then look at the next one.\n5 or more rounds up, so the answer is ${a.toFixed(d)}`,0,a.toFixed(d))}],
 hcf:[7,y=>{let a,b;const g=R(2,12);do{a=R(2,9);b=R(2,9)}while(a==b||gcd(a,b)>1);return Math.random()<.5?mkQ_(`Find the highest common factor of ${g*a} and ${g*b}.`,g,`${g*a} = ${g} × ${a}\n${g*b} = ${g} × ${b}\n${a} and ${b} share nothing else, so the HCF is ${g}`):mkQ_(`Find the lowest common multiple of ${a} and ${b}.`,a*b,`${a} and ${b} have no common factor, so the LCM is ${a} × ${b} = ${a*b}`)}],
 roots:[8,y=>{const n=R(3,15),c=R(2,5);return Math.random()<.6?mkQ_(`√${n*n} = ?`,n,`${n} × ${n} = ${n*n}, so √${n*n} = ${n}`):mkQ_(`${c}³ = ?`,c**3,`${c} × ${c} × ${c} = ${c**3}`)}],
 standard:[9,y=>{const m=R(11,99)/10,p=R(3,8),n=Math.round(m*10**p);return mkQ_(`${n.toLocaleString("en-GB")} in standard form is ${m} × 10^?  Give the power.`,p,`Count how many places the point moves to make ${m}.\nIt moves ${p} places, so the power is ${p}`)}],
@@ -353,7 +353,7 @@ inverse:[10,y=>{const x=R(2,6),m=R(2,6),k=R(1,6)*x*x*m*m;return mkQ_(`y is inver
 algebra:[7,y=>{if(y<=8){const x=R(2,12),a=R(2,9),b=R(1,20);return mkQ_(`Solve ${a}x + ${b} = ${a*x+b}`,x,`Take ${b} from both sides: ${a}x = ${a*x}\nDivide by ${a}: x = ${x}`)}const x=R(-5,10),a=R(4,9),c=R(1,3),b=R(1,15),d=b+(a-c)*x;return mkQ_(tidy(`Solve ${a}x ${t(b)} = ${c}x ${t(d)}`),x,tidy(`Take ${c}x from both sides: ${a-c}x ${t(b)} = ${neg_(d)}\nTake ${b} from both sides: ${a-c}x = ${neg_(d-b)}\nDivide by ${a-c}: x = ${neg_(x)}`))}],
 subst:[7,y=>{const a=R(2,9),b=R(2,9),m=R(2,6),n=R(2,6);return y<9?mkQ_(`If a = ${a} and b = ${b}, find ${m}a + ${n}b.`,m*a+n*b,`${m} × ${a} = ${m*a}\n${n} × ${b} = ${n*b}\n${m*a} + ${n*b} = ${m*a+n*b}`):mkQ_(`If a = −${a} and b = ${b}, find a² − ${n}b.`,a*a-n*b,`(−${a})² = ${a*a} (a square is positive)\n${n} × ${b} = ${n*b}\n${a*a} − ${n*b} = ${neg_(a*a-n*b)}`)}],
 expand:[8,y=>{const a=R(2,9),b=R(2,9);if(y<10)return mkQ_(`Expand ${a}(x + ${b}). What is the number on its own?`,a*b,`${a} × x = ${a}x\n${a} × ${b} = ${a*b}\nSo ${a}x + ${a*b}`);return mkQ_(`Expand (x + ${a})(x + ${b}). What is the number in front of x?`,a+b,`x² + ${b}x + ${a}x + ${a*b}\n= x² + ${a+b}x + ${a*b}`)}],
-simul:[10,y=>{const x=R(1,9),z=R(1,9),a=R(2,5);return mkQ_(`${a}x + y = ${a*x+z}\nx + y = ${x+z}\nFind x.`,x,`Subtract the second from the first:\n${a-1}x = ${(a-1)*x}\nx = ${x}`)}],
+simul:[10,y=>{const x=R(1,9),z=R(1,9),a=R(2,5);return mkQ_(`${a}x + y = ${a*x+z}\nx + y = ${x+z}\nFind x.`,x,`Subtract the second from the first:\n${a>2?`${a-1}x = ${(a-1)*x}\n`:""}x = ${x}`)}],
 quadratic:[10,y=>{const r1=R(-6,3),r2=r1+R(1,6),fc=r=>r>0?`(x − ${r})`:r<0?`(x + ${-r})`:"x";return mkQ_(tidy(`x² ${t(-(r1+r2))}x ${t(r1*r2)} = 0. Find the smaller solution.`),r1,`Factorise: ${fc(r1)}${fc(r2)} = 0\nSo x = ${neg_(r1)} or x = ${neg_(r2)}\nSmaller: ${neg_(r1)}`)}],
 quadratic2:[11,y=>{const a=pick([2,3,5]),r=R(1,6),p=R(1,a*3);const q=p%a?p:p+1,B=-(a*r)+q,C=-r*q;return mkQ_(tidy(`${a}x² ${t(B)}x ${t(C)} = 0. Find the positive solution.`),r,`Factorise: (${a}x + ${q})(x − ${r}) = 0\nx = −${q}/${a} or x = ${r}\nPositive: ${r}`)},"H"],
 functions:[10,y=>{const a=R(2,6),b=R(1,9),x=R(2,6);return mkQ_(`f(x) = ${a}x + ${b} and g(x) = x². Find fg(${x}).`,a*x*x+b,`Do g first: g(${x}) = ${x*x}\nThen f: ${a} × ${x*x} + ${b} = ${a*x*x+b}`)},"H"],
@@ -402,7 +402,96 @@ moles:[10,y=>{const [f,v]=pick([["water (Mr 18)",18],["carbon dioxide (Mr 44)",4
 conc:[10,y=>{const v=pick([2,4,5]),c=R(2,30);return mkQ_(`${c*v} g of salt is dissolved in ${v} dm³ of water. Concentration in g/dm³?`,c,`concentration = mass ÷ volume\n${c*v} ÷ ${v} = ${c} g/dm³`)}],
 magnify:[8,y=>{const real=R(2,9),m=pick([10,40,100,400]);return mkQ_(`A cell is really ${real} µm wide. In a picture it is ${real*m} µm wide. What is the magnification?`,m,`magnification = image size ÷ real size\n${real*m} ÷ ${real} = × ${m}`)}]
 };
-const MC=`7|cells|What is the powerhouse of the cell?|Mitochondria|Nucleus|Ribosome|Cell wall|Mitochondria are where aerobic respiration releases energy.
+const MC=`7|cells|What does the cell membrane do?|Controls what enters and leaves the cell|Makes food for the cell|Holds the cell's DNA|Stores cell sap|The membrane lets some substances through and keeps others out.
+7|cells|Which piece of equipment do you use to look at cells?|A microscope|A telescope|A thermometer|A Bunsen burner|Most cells are too small to see without magnifying them.
+7|cells|What is the jelly-like part of a cell where most reactions happen?|Cytoplasm|Cell wall|Vacuole|Nucleus|The cytoplasm fills the cell, and most chemical reactions happen there.
+7|cells|What is a group of similar cells working together called?|A tissue|An organ|An organism|A nucleus|Cells make tissues, tissues make organs, organs make organ systems.
+7|cells|What is stored in the vacuole of a plant cell?|Cell sap|DNA|Chlorophyll|Blood|The vacuole holds a watery solution that helps keep the cell firm.
+7|cells|Why does a sperm cell have a tail?|To swim to the egg|To absorb water|To carry oxygen|To make food|It is a specialised cell. The tail lets it move.
+7|cells|Why do root hair cells have a long, thin shape?|It gives a large surface area for taking in water|It helps them make food|It lets them move through soil|It stores more DNA|More surface touching the soil means more water can get in.
+8|cells|How does oxygen move from the lungs into the blood?|Diffusion|Filtration|Evaporation|Condensation|Particles spread from where there are more of them to where there are fewer.
+7|body|What is the job of the skeleton?|Support, protection and movement|Digesting food|Pumping blood|Taking in oxygen|It also makes blood cells in the bone marrow.
+7|body|Which organ controls the body?|Brain|Stomach|Liver|Lungs|The brain sends signals through the nerves.
+7|body|What joins a muscle to a bone?|A tendon|A ligament|Cartilage|A nerve|Tendons join muscle to bone. Ligaments join bone to bone.
+7|body|What do bones meet at?|A joint|A tendon|An artery|A muscle|Knees, elbows and shoulders are all joints.
+7|body|Which gas do we need to breathe in for respiration?|Oxygen|Carbon dioxide|Nitrogen|Helium|Cells use oxygen to release energy from glucose.
+7|body|Which part of the body are the lungs in?|The chest|The abdomen|The skull|The pelvis|The ribs form a cage around the lungs and heart.
+7|body|How do muscles move bones?|They pull on them|They push on them|They stretch them|They heat them|Muscles can only pull, so they work in pairs.
+7|body|Where does a baby develop before it is born?|The uterus|The ovary|The stomach|The bladder|The fetus grows in the uterus and gets food and oxygen through the placenta.
+7|body|What is the first part of the digestive system?|The mouth|The stomach|The small intestine|The liver|Teeth break up food, and saliva starts to digest starch.
+7|ecology|What is an animal that hunts other animals called?|A predator|Prey|A producer|A herbivore|The animal it hunts is called the prey.
+7|ecology|What does a herbivore eat?|Only plants|Only meat|Plants and meat|Only insects|Animals that eat only meat are carnivores, and omnivores eat both.
+7|ecology|What do the arrows in a food chain show?|The direction energy is transferred|Which animal is bigger|Where animals live|How fast animals move|The arrow points from the food to the animal that eats it.
+7|ecology|What is the place where an organism lives called?|Its habitat|Its population|Its species|Its niche|A pond, a wood and a desert are all habitats.
+7|ecology|What is the green substance in leaves that absorbs light?|Chlorophyll|Glucose|Starch|Cellulose|It is found inside chloroplasts.
+7|ecology|Which gas do plants give out during photosynthesis?|Oxygen|Carbon dioxide|Nitrogen|Methane|carbon dioxide + water → glucose + oxygen
+7|ecology|What is a feature that helps an animal survive where it lives?|An adaptation|A habitat|A food web|A population|Thick fur helps polar animals stay warm, for example.
+7|ecology|What do several linked food chains make?|A food web|A habitat|A life cycle|A species|Most animals eat more than one thing, so chains join up.
+7|atoms|What is the chemical symbol for oxygen?|O|Ox|On|Og|Many symbols are the first letter of the element's name.
+7|atoms|What is the chemical symbol for carbon?|C|Ca|Cr|Co|Ca is calcium, Cr is chromium and Co is cobalt.
+7|atoms|What is the smallest part of an element that can exist?|An atom|A compound|A crystal|A mixture|Everything around you is made of atoms.
+7|atoms|What is the table that lists all the elements called?|The periodic table|The food table|The reactivity table|The atomic chart|It puts elements with similar properties in the same column.
+7|atoms|What is made when atoms of different elements join chemically?|A compound|An element|A mixture|An atom|Water and carbon dioxide are both compounds.
+7|atoms|Which of these is a metal?|Copper|Sulfur|Oxygen|Carbon|Copper is shiny, bends and conducts electricity.
+7|atoms|Which property do most metals have?|They conduct electricity|They are brittle|They are gases|They have a very low melting point|Metals are usually good conductors of both heat and electricity.
+7|atoms|What is the formula of water?|H₂O|HO₂|CO₂|O₂|Each molecule has two hydrogen atoms and one oxygen atom.
+7|reactions|Which of these is a sign of a chemical reaction?|A gas is given off|An object gets smaller when cut|Ice turns to water|Sugar dissolves in tea|A new substance is made, so you may see bubbles, light or a colour change.
+7|reactions|Which of these is an acid?|Vinegar|Soap|Bleach|Pure water|Vinegar contains ethanoic acid.
+7|reactions|Which pH number is a strong acid?|1|7|9|14|The lower the pH below 7, the stronger the acid.
+7|reactions|What is a base that dissolves in water called?|An alkali|An acid|A salt|An indicator|Alkalis have a pH above 7.
+7|reactions|What does an indicator do?|Changes colour in acids and alkalis|Speeds up reactions|Measures temperature|Cools a mixture|Litmus and universal indicator are both examples.
+7|reactions|Which gas is needed for burning?|Oxygen|Nitrogen|Carbon dioxide|Helium|Fuel, heat and oxygen make up the fire triangle.
+7|reactions|What is the reaction between an acid and an alkali called?|Neutralisation|Combustion|Oxidation|Evaporation|The acid and alkali cancel each other out.
+7|reactions|What is rusting?|Iron reacting with oxygen and water|Iron melting|Iron dissolving in water|Iron turning into copper|Paint or oil stops rust by keeping out air and water.
+7|reactions|What is another word for burning?|Combustion|Condensation|Filtration|Corrosion|In combustion, a fuel reacts with oxygen and gives out heat and light.
+7|materials|What is a solid that dissolves in a liquid called?|A solute|A solvent|A solution|A filter|The solute dissolves in the solvent to make a solution.
+7|materials|What is a liquid that dissolves a solid called?|A solvent|A solute|A mixture|A residue|Water is the most common solvent.
+7|materials|What do we call a solid that will not dissolve?|Insoluble|Soluble|Saturated|Transparent|Sand is insoluble in water.
+7|materials|How can you make sugar dissolve faster?|Use hotter water|Use colder water|Use bigger lumps|Leave out the stirring|Stirring and using smaller pieces also help.
+7|materials|How could you separate iron filings from sand?|Use a magnet|Use a filter|Evaporate them|Use chromatography|Iron is magnetic and sand is not.
+7|materials|What is a mixture?|Substances together that are not chemically joined|One type of atom|A pure substance|Atoms joined by bonds|That is why mixtures can usually be separated easily.
+7|materials|Which of these is a mixture?|Air|Gold|Oxygen|Pure water|Air contains nitrogen, oxygen and other gases.
+7|materials|What is a solution called when no more solid will dissolve in it?|Saturated|Diluted|Filtered|Neutral|Any extra solid just sits at the bottom.
+8|materials|Which type of rock can contain fossils?|Sedimentary|Igneous|Metamorphic|Volcanic|Layers of sediment bury dead things and slowly turn to rock.
+7|forces|What piece of equipment measures force?|A newtonmeter|A thermometer|A stopwatch|A balance beam|It has a spring that stretches more with a bigger force.
+7|forces|Which force pulls objects towards the Earth?|Gravity|Friction|Air resistance|Upthrust|Gravity acts between all objects that have mass.
+7|forces|What is another name for air resistance?|Drag|Weight|Tension|Thrust|Drag slows things moving through air or water.
+7|forces|What can a force do to an object?|Change its speed, direction or shape|Change its mass|Change what it is made of|Change its colour|Forces are pushes, pulls and twists.
+7|energy|Which of these is a non-renewable energy source?|Coal|Solar|Wind|Tidal|Fossil fuels take millions of years to form, so they will run out.
+7|energy|What energy store does a moving object have?|Kinetic|Chemical|Elastic|Nuclear|The faster it moves, the more kinetic energy it has.
+7|energy|What energy store does food have?|Chemical|Kinetic|Elastic|Magnetic|Your body releases this energy during respiration.
+7|energy|What energy store increases when you lift a book?|Gravitational potential|Elastic potential|Chemical|Nuclear|The higher something is, the more it has.
+7|energy|What does a solar panel use?|Light from the Sun|Wind|Moving water|Burning fuel|It changes light into electricity.
+7|energy|Which of these are fossil fuels?|Coal, oil and natural gas|Wind, waves and solar|Wood, paper and straw|Hydrogen, oxygen and helium|They formed from living things that died millions of years ago.
+7|energy|What usually happens to wasted energy?|It heats up the surroundings|It disappears|It turns into mass|It goes back to the start|Energy is never destroyed, it just spreads out.
+7|energy|Which way does heat move?|From hotter to colder|From colder to hotter|Only upwards|Only downwards|It keeps moving until both things are the same temperature.
+7|energy|What do we call a material that slows down heat?|An insulator|A conductor|A fuel|A generator|Wool, foam and trapped air are good insulators.
+7|energy|What does a wind turbine use to make electricity?|Moving air|Sunlight|Hot rocks|Burning gas|The wind turns the blades, which turn a generator.
+7|matter|Which state of matter has particles in a fixed, regular pattern?|Solid|Liquid|Gas|All of them|The particles can only vibrate on the spot.
+7|matter|Which state of matter can be squashed easily?|Gas|Liquid|Solid|None of them|Gas particles are far apart, so there is space to push them closer.
+7|matter|What is the change from solid to liquid called?|Melting|Freezing|Boiling|Condensing|Ice melts at 0 °C.
+7|matter|What is the change from liquid to solid called?|Freezing|Melting|Evaporating|Boiling|Pure water freezes at 0 °C.
+7|matter|At what temperature does pure water boil at sea level?|100 °C|0 °C|50 °C|37 °C|It melts at 0 °C and boils at 100 °C.
+7|matter|What causes gas pressure?|Particles hitting the walls of the container|Particles sticking together|Particles stopping|Particles getting bigger|More hits, or harder hits, mean a higher pressure.
+7|matter|What is it called when particles spread out by themselves?|Diffusion|Freezing|Filtration|Condensation|It is why you can smell cooking from another room.
+7|matter|What happens to the particles in a gas when it is heated?|They move faster|They move slower|They shrink|They join together|Heating gives the particles more kinetic energy.
+7|waves|What makes a sound?|Something vibrating|Something glowing|Something melting|Something floating|The vibration passes through the air to your ears.
+7|waves|Which travels faster, light or sound?|Light|Sound|They are the same|It depends on the weather|That is why you see lightning before you hear thunder.
+7|waves|What do we call a material that lets electricity through?|A conductor|An insulator|A battery|A switch|Copper is used in wires because it conducts well.
+7|waves|Which of these is an electrical insulator?|Plastic|Copper|Iron|Gold|Wires are covered in plastic to keep you safe.
+7|waves|What unit is electric current measured in?|Amps|Volts|Newtons|Joules|Current is measured with an ammeter.
+7|waves|What does a switch do when it is open?|Stops the current|Makes the current bigger|Stores charge|Lights the bulb|An open switch leaves a gap in the circuit.
+7|waves|What does pitch tell you about a sound?|How high or low it is|How loud it is|How far away it is|How long it lasts|Faster vibrations make a higher pitch.
+7|waves|What do we call a material that light cannot pass through?|Opaque|Transparent|Translucent|Reflective|Opaque objects make dark shadows.
+7|space|What is the Sun?|A star|A planet|A moon|A comet|It is the closest star to Earth.
+7|space|What orbits the Earth?|The Moon|The Sun|Mars|Venus|The Moon takes about 27 days to go round once.
+7|space|How many planets are in our Solar System?|8|7|9|10|Pluto is now called a dwarf planet.
+7|space|Which planet is closest to the Sun?|Mercury|Venus|Earth|Mars|After Mercury come Venus, Earth and Mars.
+7|space|Which is the largest planet in our Solar System?|Jupiter|Saturn|Earth|Neptune|Jupiter is a gas giant, more than 10 times as wide as Earth.
+7|space|How long does the Earth take to orbit the Sun?|About 365 days|About 24 hours|About 28 days|About 10 years|The extra quarter of a day is why we have leap years.
+7|space|Why can we see the Moon?|It reflects light from the Sun|It makes its own light|It is on fire|It reflects light from Mars|The part lit by the Sun that we can see changes through the month.
+7|space|What happens in a solar eclipse?|The Moon blocks the Sun's light|The Earth blocks the Sun's light|The Sun goes out|The Moon turns red|The Moon passes between the Sun and the Earth.
+7|cells|What is the powerhouse of the cell?|Mitochondria|Nucleus|Ribosome|Cell wall|Mitochondria are where aerobic respiration releases energy.
 7|cells|Which part of a cell controls what it does?|Nucleus|Cytoplasm|Cell membrane|Vacuole|The nucleus holds the DNA, which carries the instructions.
 7|cells|Which part do plant cells have that animal cells do not?|Cell wall|Nucleus|Cytoplasm|Cell membrane|Plant cells have a cellulose wall for support.
 7|cells|Where does photosynthesis happen in a plant cell?|Chloroplasts|Mitochondria|Nucleus|Ribosomes|Chloroplasts contain chlorophyll, which absorbs light.
@@ -485,14 +574,14 @@ const MC=`7|cells|What is the powerhouse of the cell?|Mitochondria|Nucleus|Ribos
 9|matter|Which radiation is the most ionising?|Alpha|Beta|Gamma|X-ray|Alpha particles are big and highly charged.
 11|matter|What is half-life?|Time for half the unstable nuclei to decay|Half the time to decay fully|Time for mass to double|Half the atom's age|The activity halves each half-life.
 11H|matter|What is the splitting of a large nucleus called?|Fission|Fusion|Ionisation|Evaporation|Fusion is joining; fission is splitting.
-7|waves|Which can not travel through a vacuum?|Sound|Light|Radio waves|Infrared|Sound needs particles to pass the vibration on.
+7|waves|Which cannot travel through a vacuum?|Sound|Light|Radio waves|Infrared|Sound needs particles to pass the vibration on.
 7|waves|What is needed for a current to flow?|A complete circuit|An open switch|An insulator|A magnet|Charge needs a full loop.
 8|waves|How is an ammeter connected?|In series|In parallel|Across the battery only|It is not connected|It measures the current passing through it.
 8|waves|What happens when light bounces off a mirror?|Reflection|Refraction|Absorption|Diffraction|The angle in equals the angle out.
 9|waves|What is it called when light bends entering glass?|Refraction|Reflection|Dispersion only|Conduction|Light changes speed, so it changes direction.
 10|waves|Which electromagnetic wave has the highest frequency?|Gamma|Radio|Microwave|Visible light|Gamma has the shortest wavelength.
 10|waves|What is UK mains voltage?|230 V|12 V|110 V|1000 V|UK mains is about 230 V at 50 Hz.
-11H|waves|Which waves can not travel through liquids?|Transverse S-waves|Longitudinal P-waves|Sound waves|Pressure waves|S-waves missing on the far side show the outer core is liquid.
+11H|waves|Which waves cannot travel through liquids?|Transverse S-waves|Longitudinal P-waves|Sound waves|Pressure waves|S-waves missing on the far side show the outer core is liquid.
 7|space|What does the Earth orbit?|The Sun|The Moon|Mars|A black hole|One orbit takes a year.
 7|space|What causes day and night?|Earth spinning on its axis|Earth orbiting the Sun|The Moon moving|The Sun spinning|One spin takes about 24 hours.
 8|space|What causes the seasons?|The tilt of Earth's axis|Distance from the Moon|Earth spinning faster|Clouds|The tilt changes how directly sunlight hits.
@@ -651,9 +740,11 @@ function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 const tidy=q=>q.replace(/ [+−] 0x?(?![\dx])/g,"").replace(/(^|[^\d])1x/g,"$1x");   /* "1x" -> "x", no "+ 0" */
 /* four fair options: the answer is equally likely to be the smallest or biggest, in any place */
+/* the next question of a session: never one you have already had in it, unless the topic has run out */
+function nextQ(s){s.seen=s.seen||[];let q;for(let i=0;i<150;i++){q=makeQ(s.tp,me.year);if(!s.seen.includes(q.q))break;if(i>120&&q.q!=s.seen[s.seen.length-1])break}s.seen.push(q.q);return q}
 const opts4=(a,st,m=4,min=-1/0)=>{const lo=Math.min(m,Math.floor((a-min)/st)),k=R(0,Math.min(3,lo)),f=(n,h)=>shuf([...Array(h)].map((_,i)=>i+1)).slice(0,n);return shuf([a,...f(k,lo).map(i=>a-i*st),...f(3-k,m).map(i=>a+i*st)])};
 /* what a player typed -> a number: 1,857.64  £12  x=-5  3/4  45 cm */
-function numIn(x){x=x.replace(/[−–]/g,"-").replace(/^\s*[a-z]\s*=/i,"").replace(/[£\s]/g,"");x=/^-?[1-9]\d{0,2}(,\d{3})+(?!\d)/.test(x)?x.replace(/,/g,""):x.replace(",",".");
+function numIn(x){x=x.replace(/[−–]/g,"-").replace(/^\s*[a-z]\s*=/i,"");{const m=x.match(/^\s*(-?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)\s*$/);if(m)return+m[4]?(m[1]?-1:1)*(+m[2]+m[3]/m[4]):NaN}x=x.replace(/[£\s]/g,"");x=/^-?[1-9]\d{0,2}(,\d{3})+(?!\d)/.test(x)?x.replace(/,/g,""):x.replace(",",".");
  if(/^-?[\d.]+\/\d/.test(x)){const f=x.match(/^(-?[\d.]+)\/(\d+)$/);return f&&+f[2]?f[1]/f[2]:NaN}return parseFloat(x)}
 function lvl(xp){return Math.floor(xp/100)+1}   /* 100 XP per level */
 /* Saves locally at once, then to the shared leaderboard. Returns true when the cloud copy is up to date. */
@@ -774,7 +865,8 @@ function rkLoc(){const r=store.get("rh_rk2")||{days:{}};if(!r.days)r.days={};
 function rkList(day){const mid=uid||"me",loc=rkLoc(),m={},am={};rows.forEach(r=>{am[r.id]=r.av});
  rkRows.forEach(x=>{const v=rkDay(x,day);if(v>0)m[x.id]={id:x.id,name:String(x.name||"Player"),s:v,av:x.av||am[x.id]}});
  const ms=Math.max(loc.days[day]||0,m[mid]?m[mid].s:0);if(ms>0&&me)m[mid]={id:mid,name:me.name,s:ms,av:me.av};
- return Object.values(m).sort((p,q)=>q.s-p.s||String(p.id).localeCompare(String(q.id)))}
+ const by={};Object.values(m).forEach(x=>{const k=x.name=="Player"?x.id:"n:"+acKey(x.name),o=by[k];if(!o)by[k]=x;else{const b=x.s>o.s?x:o;by[k]=x.id==mid||o.id==mid?{...b,id:mid,av:x.id==mid?x.av:o.av}:b}});
+ return Object.values(by).sort((p,q)=>q.s-p.s||String(p.id).localeCompare(String(q.id)))}
 function rwMap(){const m={},d=dayKey(),c=store.get("rh_rwc");let list;
  if(c&&c.day==d&&c.ok)list=c.list;
  else if(rkReady||(bootDone&&!db)){list=rkList(dayKey(1)).slice(0,10).map(x=>({id:x.id}));
@@ -932,21 +1024,21 @@ function render(){if(gameRoot)return;if(tab=="learn"&&authed&&!sess&&document.ac
  const r=el("div");r.style.textAlign="right";const lo=el("button","","Log out");lo.style.cssText="padding:4px 10px;margin-left:8px;font-size:13px";lo.onclick=()=>{remSet(0);authed=false;sess=null;render()};
  const sb=el("button","",musOn?"🎵":"🔇");sb.title=musOn?"Turn music off":"Turn music on";sb.style.cssText="padding:4px 9px;margin-left:8px;font-size:13px";sb.onclick=()=>{musOn=!musOn;store.set("rh_music",musOn);sb.textContent=musOn?"🎵":"🔇";sb.title=musOn?"Turn music off":"Turn music on";lmSync()};
  r.append(el("span","pill","Lv "+lvl(me.xp)+" · "+me.xp+" XP"),sb,lo);top.append(L,r);sd.append(top);
- const tabs=el("div","tabs");[["learn","Learn"],["board","XP Board"],["ranked","🏆 Ranked"],["games","🎮 Games"],["profile","👤 Profile"],["chat","💬 Chat"],["papers","📄 Papers"],["ideas","💡 Ideas"]].forEach(([k,l])=>{const b=el("button",tab==k?"on":"",l);b.onclick=()=>{tab=k;render()};tabs.append(b)});sd.append(tabs);if(sd!=app){sd.append(devBtn());sd.scrollTop=sideY;sd.onscroll=()=>sideY=sd.scrollTop}app.append(admBox());
+ const tabs=el("div","tabs");[["learn","Learn"],["board","XP Board"],["ranked","🏆 Ranked"],["games","🎮 Games"],["profile","👤 Profile"],["chat","💬 Chat"],["papers","📄 Papers"],["ideas","💡 Ideas"]].forEach(([k,l])=>{const b=el("button",tab==k?"on":"",l);b.onclick=()=>{tab=k;render()};tabs.append(b)});sd.append(tabs);if(sd!=app){sd.append(devBtn());sd.scrollTop=sideY;sd.onscroll=()=>sideY=sd.scrollTop}app.append(admBox());if(sd==app){const o=tabs.querySelector(".on");if(o)tabs.scrollLeft=o.offsetLeft-tabs.offsetLeft-(tabs.clientWidth-o.offsetWidth)/2}
  tab=="learn"?(sess||examCard(),learn()):tab=="board"?board():tab=="ranked"?ranked():tab=="profile"?(profile(),appCard(),dev=="pc"||app.append(devBtn()),privFoot()):tab=="chat"?chat():tab=="papers"?papers():tab=="ideas"?ideas():games()}
   ;
 /* ---------- suggestions box. Anyone can send; the 4-digit admin code (top-left box) only lets you READ and delete them. It changes nothing else. ---------- */
-let adminOn=false,sgLast=0;
+let adminOn=false,sgLast=0,sgNote=null;
 function admBox(){const i=el("input");i.type="password";i.inputMode="numeric";i.maxLength=4;i.autocomplete="off";i.setAttribute("aria-label","Code");i.placeholder=adminOn?"🛠":"•••";
  i.style.cssText="position:fixed;left:8px;top:calc(6px + env(safe-area-inset-top,0px));width:"+(adminOn?"34px":"52px")+";height:24px;padding:0 4px;margin:0;font-size:12px;text-align:center;opacity:.35;border:1px solid var(--bd);border-radius:8px;z-index:5";
  if(adminOn){i.readOnly=true;i.title="Admin on (tap to lock)";i.style.opacity=".8";i.onclick=()=>{adminOn=false;render()};return i}
  i.oninput=()=>{i.value=i.value.replace(/\D/g,"");if(i.value.length<4)return;if(i.value=="9898"){adminOn=true;toast("🛠 Admin view on: you can read suggestions");render()}else{i.value="";i.style.borderColor="var(--bad)";setTimeout(()=>{i.style.borderColor=""},500)}};return i}
 function ideas(){const c=el("div","card");c.append(el("h2",0,"💡 Suggestion box"),el("div","mu","Got an idea for a game, weapon, pfp or fix? Write it here. Keep it kind and don't share personal info."));
  const t=el("textarea");t.maxLength=300;t.rows=4;t.placeholder="Your idea…";t.style.cssText="width:100%;box-sizing:border-box;margin:10px 0;padding:10px;border-radius:12px;border:2px solid var(--bd);background:var(--card,#fff);color:inherit;font:inherit;font-size:16px;resize:vertical";
- const m=el("div","mu"),b=el("button","p w","Send suggestion");
+ const m=el("div","mu"),b=el("button","p w","Send suggestion");if(sgNote){m.textContent=sgNote.t;m.style.color=sgNote.c;m.style.fontWeight=700;m.style.marginBottom="8px";sgNote=null}
  b.onclick=async()=>{const v=t.value.trim();if(v.length<5){m.textContent="Write a bit more (5+ characters).";return}if(badName(v)){m.textContent="Please keep it appropriate.";return}if(Date.now()-sgLast<20000){m.textContent="Wait a few seconds before sending another.";return}
   b.disabled=true;b.textContent="Sending…";me.sug=[{text:v,t:Date.now()}].concat(me.sug||[]).slice(0,5);sgLast=Date.now();const ok=await save();
-  m.style.color=ok?"var(--ok,#16a34a)":"var(--bad)";m.textContent=ok?"Sent! Thank you 💛":"Saved on this device. It will send when you're back online.";t.value="";b.disabled=false;b.textContent="Send suggestion";const y=scrollY;render();scrollTo(0,y)};
+  sgNote={t:ok?"Sent! Thank you 💛":"Saved on this device. It will send when you're back online.",c:ok?"var(--ok,#16a34a)":"var(--bad)"};t.value="";b.disabled=false;b.textContent="Send suggestion";const y=scrollY;render();scrollTo(0,y)};
  c.append(t,m,b);app.append(c);
  if(me.sug&&me.sug.length){const d=el("div","card");d.append(el("b",0,"Your suggestions"));me.sug.forEach(x=>{const r=el("div","mu",new Date(x.t).toLocaleDateString()+" · "+x.text);r.style.margin="6px 0";d.append(r)});app.append(d)}
  if(adminOn){const hid=store.get("rh_sughid")||{};const all=[];rows.concat([{id:uid,name:me.name,sug:me.sug}]).forEach(r=>{(r.sug||[]).forEach(x=>{const k=r.id+"|"+x.t;if(!hid[k]&&!all.some(y=>y.k==k))all.push({k,uid:r.id,name:r.name,text:x.text,t:x.t})})});all.sort((a,b)=>b.t-a.t);
@@ -984,12 +1076,28 @@ const acKey=n=>String(n||"").trim().toLowerCase().replace(/[^a-z0-9 _.-]/g,"_").
 function pubAcct(){if(!db||!uid||!authRec||!authRec.hash||!authRec.name)return;const r=db.doc("accounts/"+acKey(authRec.name));
  tmo(r.get()).then(d=>{if(!d.exists||d.data().uid==uid||d.data().hash==authRec.hash)return r.set({name:authRec.name,salt:authRec.salt,hash:authRec.hash,uid,t:now()})}).catch(()=>{})}
 function meFrom(x){return{name:x.name,ob:x.ob||undefined,year:x.year||7,xp:x.xp||0,correct:x.correct||0,answered:x.answered||0,progress:x.progress||0,unlock:x.unlock||0,av:x.av||undefined,q:x.q||undefined,sug:x.sug||undefined,t:Date.now()}}
+/* Sharing a device: switching account parks everything the last one had here (progress, game saves, groups) and brings back what the next one had */
+const DEVKEY=/^rh_(dev|snd|sens|music|swp|rem|padinv|fresh|gc_|sv_|wk_|rv_)/;
+function acPark(to){const L=localStorage,o={};Object.keys(L).filter(k=>k.startsWith("rh_")&&!DEVKEY.test(k)).forEach(k=>o[k]=L.getItem(k));Object.keys(o).forEach(k=>L.removeItem(k));
+ if(authRec)try{const v={};Object.keys(o).forEach(k=>v[k=="rh_ex_"+uid?"rh_ex_":k]=o[k]);L.setItem("rh_sv_"+acKey(authRec.name),JSON.stringify({t:Date.now(),salt:authRec.salt,v}))}catch(e){Object.keys(o).forEach(k=>{try{L.setItem(k,o[k])}catch(x){}});return}
+ const s=store.get("rh_sv_"+acKey(to.name));if(s&&s.v&&to.salt!=null&&s.salt===to.salt){L.removeItem("rh_sv_"+acKey(to.name));Object.keys(s.v).forEach(k=>{try{L.setItem(k,s.v[k])}catch(e){}})}}
+/* a new anonymous ID, so two accounts never write over each other's score */
+async function freshId(){if(typeof firebase=="undefined"||!firebase.auth)return true;try{await firebase.auth().signOut();const c=await firebase.auth().signInAnonymously();const x=store.get("rh_ex_");uid=c.user.uid;if(x){store.set("rh_ex_"+uid,x);try{localStorage.removeItem("rh_ex_")}catch(e){}}liveBoards();return true}catch(e){lastErr="new id: "+errTxt(e);return false}}
+async function acSwitch(to,force){const other=authRec&&acKey(authRec.name)!=acKey(to.name);if(!other&&!force)return true;
+ if(other){if(dirty&&me)await save();if(rkLoc().dirty&&me)await rkPush()}
+ clearTimeout(saveT);if(other){acPark(to);sess=null;pp=null;me=authRec=null;dirty=false;rkVer++;gcStop();gcCur=null}
+ if(!db){store.set("rh_fresh",1);return true}
+ return freshId()}
 async function cloudLogin(n,pw,msg){
  if(!db||!uid){msg.textContent="Can't reach the server right now. Check your connection and try again, or use the account on this device.";return false}
  const k=acKey(n);let d=null;
  try{d=await tmo(db.doc("accounts/"+k).get())}catch(e){msg.textContent="Couldn't look that account up ("+errTxt(e)+"). Try again.";return false}
  if(d.exists){const a=d.data();if(await pwMatch(pw,a)==null){msg.textContent="Wrong password.";return false}
   let sc=null;try{const sn=await tmo(db.doc("scores/"+a.uid).get());if(sn.exists)sc=sn.data()}catch(e){}
+  /* an older version let two accounts share one ID: never take someone else's score, look for this name's own row */
+  const mix=!!(sc&&acKey(sc.name)!=k);if(mix){sc=null;try{(await tmo(db.collection("scores").where("name","==",a.name).get())).docs.forEach(x=>{const y=x.data();if(!sc||(y.xp||0)>(sc.xp||0))sc=y})}catch(e){}}
+  if(!await acSwitch(a,mix&&a.uid==uid)){msg.textContent="The connection dropped. Reload the page and log in again.";return false}
+  const lm=store.get("rh_me");if(lm&&acKey(lm.name)==k&&(!sc||(lm.t||0)>(sc.updated||0)))sc=lm;
   authRec={name:a.name,salt:a.salt,hash:a.hash,t:Date.now()};store.set("rh_auth",authRec);
   me=sc?meFrom(sc):{name:a.name,year:7,xp:0,correct:0,answered:0,progress:0,unlock:0};store.set("rh_me",me);
   try{await db.doc("data/users/"+uid+"/profile").set(authRec)}catch(e){}
@@ -997,12 +1105,13 @@ async function cloudLogin(n,pw,msg){
  /* no login record: maybe an account from an older version that is only on the leaderboard */
  const row=rows.find(r=>acKey(r.name)==k&&r.id!=uid);
  if(row){if(pw.length<4){msg.textContent="\""+row.name+"\" is from an older version and has no saved password. Type a new password (4+ characters) to claim it.";return false}
+  if(!await acSwitch({name:row.name})){msg.textContent="The connection dropped. Reload the page and log in again.";return false}
   const salt=String(Math.random()).slice(2)+Date.now();authRec={name:row.name,salt,hash:await H(pw,salt),t:Date.now()};store.set("rh_auth",authRec);
   me=meFrom(row);store.set("rh_me",me);try{await db.doc("data/users/"+uid+"/profile").set(authRec)}catch(e){}
   db.doc("accounts/"+k).set({name:row.name,salt,hash:authRec.hash,uid,t:now()}).catch(()=>{});return true}
  msg.textContent="No account called \""+n+"\" found.";return false}
 /* accounts nobody has logged in to for 30 days are deleted, with their data. Any player's visit does the clean-up, once a day, using the server's clock */
-const IDLE=30*864e5,wipeDev=()=>{try{Object.keys(localStorage).filter(k=>k.indexOf("rh_")==0).forEach(k=>localStorage.removeItem(k))}catch(e){}};
+const IDLE=30*864e5,wipeDev=()=>{try{Object.keys(localStorage).filter(k=>k.indexOf("rh_")==0&&k.indexOf("rh_sv_")!=0).forEach(k=>localStorage.removeItem(k))}catch(e){}};
 async function dropUser(id,name){const del=p=>tmo(db.doc(p).delete()),r=db.doc("accounts/"+acKey(name)),mine=id==uid;
  try{const a=await tmo(r.get()),x=a.exists&&a.data();if(x){if(x.uid==id&&(mine||(x.t||now())<now()-IDLE))await tmo(r.delete());else if(!mine)return false}}catch(e){if(!mine)throw e}   /* the login record goes first: if that is refused, nothing else is touched */
  let ms=[];try{ms=(await tmo(db.collection("chat").where("uid","==",id).get())).docs}catch(e){}
@@ -1032,7 +1141,7 @@ function loginPage(){const legacy=!!(me&&me.name&&!authRec);   /* progress saved
  let y=legacy&&me.year>=7&&me.year<=11?me.year:7;if(mode=="new"){const yr=el("div","yrs");const bs=[7,8,9,10,11].map(v=>{const b=el("button",v==y?"on":"","Year "+v);b.onclick=()=>{y=v;bs.forEach(x=>x.classList.remove("on"));b.classList.add("on")};yr.append(b);return b});c.append(yr)}
  const msg=el("div","fb");msg.style.color="var(--bad)";const go=el("button","p w",mode=="login"?"Log in":"Create account");go.style.marginTop="12px";
  const rl=el("label"),rb=el("input");rb.type="checkbox";rb.checked=false;rb.style.cssText="width:24px;height:24px;margin:0;flex:none;accent-color:#ffe629";rl.style.cssText="display:flex;align-items:center;gap:10px;margin-top:14px;cursor:pointer";{const w=el("div");w.append(el("b",0,"Remember me"),el("div","mu","Stay logged in on this device. Leave it off on a shared or school computer."));rl.append(rb,w)}c.append(rl);
- const run=async()=>{const n=u.value.trim();msg.textContent="";
+ const run=async()=>{const n=u.value.trim();msg.textContent="";if(mode=="login"&&(!n||!p.value)){msg.textContent="Type your username and password.";return}
   if(mode=="login"){
    if(!authRec||n.toLowerCase()!=String(authRec.name||"").toLowerCase()){go.disabled=true;go.textContent="Checking…";const ok=await cloudLogin(n,p.value,msg);go.disabled=false;go.textContent="Log in";if(!ok)return;authed=true;remSet(rb.checked);await adoptBest();render();resumeMatch();save();return}
    if(!authRec.hash||authRec.salt==null){   /* damaged or very old record: let them set a password and keep going */
@@ -1046,8 +1155,9 @@ function loginPage(){const legacy=!!(me&&me.name&&!authRec);   /* progress saved
   const keep=!!(me&&String(me.name||"").toLowerCase()==n.toLowerCase());   /* claiming progress saved by an older version */
   if(!keep&&badName(n)){msg.textContent="Pick a different username. Keep it appropriate.";return}
   if(legacy&&!keep&&!confirm("This will replace the saved progress for "+me.name+" on this device. Carry on?"))return;
-  go.disabled=true;go.textContent="Creating…";for(let i=0;i<50&&!bootDone;i++)await new Promise(q=>setTimeout(q,200));if(db){try{const d=await tmo(db.doc("accounts/"+acKey(n)).get());if(d.exists&&d.data().uid!=uid&&!keep){msg.textContent="That username is already taken. Pick another, or tap Log in at the top if it is yours.";go.disabled=false;go.textContent="Create account";return}}catch(e){}
+  go.disabled=true;go.textContent="Creating…";for(let i=0;i<50&&!bootDone;i++)await new Promise(q=>setTimeout(q,200));if(db){try{const d=await tmo(db.doc("accounts/"+acKey(n)).get());if(d.exists&&!keep&&(d.data().uid!=uid||authRec&&acKey(authRec.name)!=acKey(n))){msg.textContent="That username is already taken. Pick another, or tap Log in at the top if it is yours.";go.disabled=false;go.textContent="Create account";return}}catch(e){}
    if(!keep&&rows.some(r=>acKey(r.name)==acKey(n)&&r.id!=uid)){msg.textContent="That username already exists on the leaderboard. If it is yours, tap Log in at the top (it works for old accounts too). Otherwise pick another name.";go.disabled=false;go.textContent="Create account";return}}
+  if(!keep&&!await acSwitch({name:n})){msg.textContent="The connection dropped. Reload the page and try again.";go.disabled=false;go.textContent="Create account";return}
   const salt=String(Math.random()).slice(2)+Date.now();authRec={name:n,salt,hash:await H(p.value,salt),t:Date.now()};store.set("rh_auth",authRec);
   if(db&&uid)try{await db.doc("data/users/"+uid+"/profile").set(authRec)}catch(e){}
   me=keep?Object.assign(me,{name:n}):{name:n,year:y,xp:0,correct:0,answered:0,progress:0,unlock:0};authed=true;remSet(rb.checked);pubAcct();render();await save();if(!sess&&!gameRoot)render()};
@@ -2427,14 +2537,14 @@ function learn(){const c=el("div","card");c.append(el("b",0,"Your year"));const 
  [subj].forEach(s=>{app.append(el("h2",0,s));
   {const due=rvList(s,true),later=rvList(s,false).length;if(due.length){const b=el("button","p w","🔁 Questions you missed ("+due.length+")");b.onclick=()=>{const list=shuf(due).slice(0,10);sess={tp:{n:"Missed questions",s,g:[...new Set(list.map(e=>e.k))],rv:1},list,n:list.length,i:0,ok:0,xp:0,q:rvQ(list[0]),done:false,streak:0,lives:3,tut:false};render()};app.append(b)}
    else if(later)app.append(el("div","mu","🔁 "+later+" missed question"+(later>1?"s":"")+" coming back in a few days."))}
-  const wk=wkKeys(s,me.year);if(wk.length){const names=[...new Set(wk.map(k=>k.startsWith("mc:")?TUT.mc[0]:TUT[k][0]))],b=el("button","p w","🎯 Practise weak topics");b.onclick=()=>{const tp={n:"Weak topics",s,keys:wk,g:[...new Set(wk.map(k=>k.startsWith("mc:")?"mc":k))]};sess={tp,i:0,ok:0,xp:0,q:makeQ(tp,me.year),done:false,streak:0,lives:3,tut:true};render()};app.append(b,el("div","mu",names.join(", ")))}
+  const wk=wkKeys(s,me.year);if(wk.length){const names=[...new Set(wk.map(k=>k.startsWith("mc:")?TUT.mc[0]:TUT[k][0]))],b=el("button","p w","🎯 Practise weak topics");b.onclick=()=>{const tp={n:"Weak topics",s,keys:wk,g:[...new Set(wk.map(k=>k.startsWith("mc:")?"mc":k))]};sess={tp,n:wk.length<10&&wk.every(k=>k.startsWith("mc:"))?wk.length:undefined,i:0,ok:0,xp:0,q:null,done:false,streak:0,lives:3,tut:true};sess.q=nextQ(sess);render()};app.append(b,el("div","mu",names.join(", ")))}
   else app.append(el("div","mu","🎯 Questions you get wrong will show up here to practise."));
   const g=el("div","grid");
-  TOPICS.filter(x=>x.s==s&&avail(x,me.year).length).forEach(tp=>{const b=el("button","topic");b.append(el("b",0,tp.n),el("span","mu","10 new questions"));b.onclick=()=>{sess={tp,i:0,ok:0,xp:0,q:makeQ(tp,me.year),done:false,streak:0,lives:3,tut:true};render()};g.append(b)});app.append(g)});
+  TOPICS.filter(x=>x.s==s&&avail(x,me.year).length).forEach(tp=>{const b=el("button","topic");b.append(el("b",0,tp.n),el("span","mu","10 new questions"));b.onclick=()=>{sess={tp,i:0,ok:0,xp:0,q:null,done:false,streak:0,lives:3,tut:true};sess.q=nextQ(sess);render()};g.append(b)});app.append(g)});
  const st=el("div","mu","Answered "+me.answered+" · Correct "+me.correct+(me.answered?" ("+Math.round(100*me.correct/me.answered)+"%)":""));st.style.margin="16px 0";app.append(st)}
 const rvQ=e=>({q:e.q,a:e.a,tol:e.tol,as:e.as,mc:e.mc&&shuf(e.mc),w:e.w,k:e.k});
 function quiz(){const s=sess,N=s.n||10;const c=el("div","card"),sd=dev=="pc"?mkSide():c;
- if(s.tut){sd.append(el("h2",0,"📖 Quick lesson: "+s.tp.n),el("div","mu","Read these tips, then you get 3 hearts. Wrong answers cost a heart. Question 10 is a BOSS worth double XP!"));
+ if(s.tut){sd.append(el("h2",0,"📖 Quick lesson: "+s.tp.n),el("div","mu","Read these tips, then you get 3 hearts. Wrong answers cost a heart."+(N==10?" Question 10 is a BOSS worth double XP!":"")));
   avail(s.tp,me.year).forEach(k=>{const tu=k=="mc"&&s.tp.tip?["Science facts",s.tp.tip]:TUT[k];const d=el("div","card hint");d.append(el("b",0,tu[0]),el("div",0,tu[1]));c.append(d)});
   const b=el("button","p w","Start! ❤️❤️❤️");b.onclick=()=>{s.tut=false;render()};c.append(b);app.append(c);return}
  if(s.i>=N){if(!s.qd){s.qd=1;if(s.lives>0&&N==10)qAdd("sess",1);save()}sd.append(el("h1",0,s.lives<=0?"💔 Out of hearts":"🏆 Session complete"));c.append(el("p",0,"You got "+s.ok+" right and earned "+s.xp+" XP."));
@@ -2449,7 +2559,7 @@ function quiz(){const s=sess,N=s.n||10;const c=el("div","card"),sd=dev=="pc"?mkS
   if(good){me.correct++;s.ok++;s.streak++;qAdd("ok",1);qAdd("str",s.streak,1);if(boss)qAdd("boss",1);let x=10+Math.min(s.streak-1,5)*2;if(boss)x*=2;s.xp+=x;addXP(x);msg="✅ Correct! +"+x+" XP";sfxRight(s.streak,boss);c.style.position="relative";{const f=el("div","jxp","+"+x+(s.streak>2?" 🔥":""));c.append(f);setTimeout(()=>f.remove(),1000)}if(tapd)anim(tapd,"jok");setTimeout(()=>anim(top.lastChild,"jok"),620)}else{sfxWrong();anim(c,"jno");s.streak=0;s.lives--;if(s.q.w){const so=el("div","card hint");so.style.whiteSpace="pre-line";so.append(el("b",0,"✏️ How to get it"),el("div",0,s.q.w));c.insertBefore(so,nxt)}else hint.style.display="block";hr.textContent="❤️".repeat(Math.max(s.lives,0))+"🖤".repeat(3-Math.max(s.lives,0));anim(hr,"jin")}
   if(me.progress>=UNLOCK_AT){me.progress-=UNLOCK_AT;const u=Date.now()+432e5;if(u>(me.unlock||0)){me.unlock=u;msg+="  🎮 Games unlocked for 12 hours!"}}
   save();fb.textContent=msg;fb.style.color=good?"var(--ok)":"var(--bad)";nxt.style.display="block";anim(nxt,"jin");anim(fb,"jin");hb.style.display="none";pi.style.transition="width .35s cubic-bezier(.2,1.4,.4,1)";pi.style.width=(s.i+1)*100/N+"%";top.lastChild.textContent=s.xp+" XP"};
- nxt.onclick=()=>{s.i=s.lives<=0?N:s.i+1;s.q=s.i<N?s.list?rvQ(s.list[s.i]):makeQ(s.tp,me.year):null;s.done=false;render()};
+ nxt.onclick=()=>{s.i=s.lives<=0?N:s.i+1;s.q=s.i<N?s.list?rvQ(s.list[s.i]):nextQ(s):null;s.done=false;render()};
  if(s.q.mc){const bs=s.q.mc.map(o=>{const b=el("button","opt",o);b.onclick=()=>{if(s.done)return;const good=o==s.q.a;b.classList.add(good?"ok":"no");if(!good)bs.find(x=>x.textContent==s.q.a).classList.add("ok");finish(good,"Not quite. The answer is "+s.q.a)};c.append(b);return b})}
  else{const inp=el("input");inp.type="text";inp.inputMode="decimal";inp.placeholder="Your answer";inp.autocomplete="off";c.append(inp);
   const pm=el("button","","± Minus");pm.style.cssText="margin:8px 0;padding:8px 16px";pm.onpointerdown=e=>e.preventDefault();pm.onclick=()=>{if(s.done)return;inp.value=/^[-−]/.test(inp.value)?inp.value.slice(1):"-"+inp.value;inp.focus()};c.append(pm);
@@ -8802,11 +8912,11 @@ Physics:[
 {q:"Name the type of radiation that can be stopped by a sheet of paper.",l:[["A","Alpha",{kw:["alpha","α"]}]],ans:"Alpha"},
 {q:"A radioactive source has a half-life of 6 hours. Its activity is 800 counts/s at the start.\nWork out its activity after 18 hours.",l:[["M","18 ÷ 6 = 3 half-lives"],["A","100 counts/s",{nums:[100]}]],ans:"800 → 400 → 200 → 100 counts/s"}]};
 const SUBS="⁰¹²³⁴⁵⁶⁷⁸⁹";
-function ppNrm(t){return String(t).toLowerCase().replace(/[−–]/g,"-").replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>"^"+m.replace(/⁻/g,"-").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>SUBS.indexOf(c))).replace(/[₀-₉]/g,c=>String(c.charCodeAt(0)-8320)).replace(/\s+/g,"").replace(/[×*·]/g,"x").replace(/π/g,"pi").replace(/[£,]/g,"").replace(/→|->|=>/g,"=").replace(/^[a-z]=/,"").replace(/(cm\^?[23]?|km|kg|mol|degrees|ohms?|m\/s\^?2?)$/,"").replace(/(\d)[gnjwsvam%°ω]$/,"$1")}
+function ppNrm(t){return String(t).toLowerCase().replace(/[−–]/g,"-").replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>"^"+m.replace(/⁻/g,"-").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>SUBS.indexOf(c))).replace(/[₀-₉]/g,c=>String(c.charCodeAt(0)-8320)).replace(/\s+/g,"").replace(/[×*·]/g,"x").replace(/π/g,"pi").replace(/x?pix?/g,"pi").replace(/^pi(\d+(?:\.\d+)?)$/,"$1pi").replace(/[£,]/g,"").replace(/→|->|=>/g,"=").replace(/^[a-z]=/,"").replace(/(cm\^?[23]?|km|kg|mol|degrees|ohms?|m\/s\^?2?)$/,"").replace(/(\d)[gnjwsvam%°ω]$/,"$1")}
 function ppMatch(m,ans){ans=String(ans||"");
  if(m.eq){const a=ppNrm(ans);return a!==""&&m.eq.some(e=>{const b=ppNrm(e);if(a===b)return true;const x=Number(a),y=Number(b);return isFinite(x)&&isFinite(y)&&Math.abs(x-y)<1e-9})}
  if(m.nums){const g=(ans.replace(/[−–]/g,"-").replace(/,(?=\d{3}\b)/g,"").match(/-?\d+(\.\d+)?/g)||[]).map(Number).sort((x,y)=>x-y),w=m.nums.slice().sort((x,y)=>x-y);return g.length==w.length&&g.every((v,i)=>v===w[i])}
- if(m.kw){const a=ans.toLowerCase();return m.kw.some(k=>a.includes(k))}
+ if(m.kw){/* whole words only from the start ("red" is not in "coloured"), and "not acidic" is not "acid" */const a=ans.toLowerCase().replace(/[’]/g,"'");return m.kw.some(k=>{for(let i=a.indexOf(k);i>=0;i=a.indexOf(k,i+1))if(!/[a-z]$/.test(a.slice(0,i))&&!/(\bnot|n't|\bno|\bnever|\bnon)[\s-]+(an?\s+|the\s+|very\s+)?$/.test(a.slice(0,i)))return true;return false})}
  return false}
 function ppShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function ppBuild(sub){if(sub=="Combined"){const pk=a=>ppShuf(a).slice(0,3);return[...pk(PPQ.Biology),...pk(PPQ.Chemistry),...pk(PPQ.Physics)]}return ppShuf(PPQ[sub])}
@@ -8964,12 +9074,16 @@ function gcPaint(){if(!gcL||!gcCur)return;const nearEnd=gcL.scrollHeight-gcL.scr
  ms.forEach(m=>{const mine=m.uid==uid,r=el("div"),nm=el("small",0,mine?"You":(badName(m.name)?"Player":String(m.name||"?").slice(0,18))),tx=el("div",0,String(m.text||"").slice(0,140));
   r.style.cssText="max-width:85%;padding:6px 10px;border-radius:10px;word-break:break-word;"+(mine?"align-self:flex-end;background:#4c63ff":"align-self:flex-start;background:#1f2680");nm.style.opacity=".75";r.append(nm,tx);gcL.append(r)});
  if(nearEnd||!gcL.dataset.s){gcL.scrollTop=gcL.scrollHeight;gcL.dataset.s=1}}
-setInterval(()=>{const on=!!(authed&&db);if(on)gcMake();if(!gcFab)return;gcFab.style.display=on?"block":"none";gcDock();if(on&&!gcFab._pl){gcFab._pl=1;gcPlace(gcFab,"fab")}if(!on&&(gcOpen||gcCur)){gcOpen=false;gcStop();gcCur=null;gcDraw()}},700);
+setInterval(()=>{const on=!!(authed&&db);if(on)gcMake();if(!gcFab)return;gcFab.style.display=on&&!(gameRoot&&gameRoot.querySelector(".dl-pad"))?"block":"none";gcDock();if(on&&!gcFab._pl){gcFab._pl=1;gcPlace(gcFab,"fab")}if(!on&&(gcOpen||gcCur)){gcOpen=false;gcStop();gcCur=null;gcDraw()}},700);
 /* ---------- online backend ----------
    Inside claude.ai the built-in database is used automatically.
    On GitHub Pages, paste your Firebase config below to get shared leaderboards. */
 const FIREBASE_CONFIG={apiKey:"AIzaSyCh4jLWULQnaGVJPcbcgnYxLCLzg7Zp0Vk",authDomain:"revisionhubb.firebaseapp.com",projectId:"revisionhubb",storageBucket:"revisionhubb.firebasestorage.app",messagingSenderId:"973096333339",appId:"1:973096333339:web:3ce65277f3d93c6ee088be"}; // e.g. {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}
 const ldJs=src=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=no;document.head.append(e)});
+let lvOff=[];
+function liveBoards(){if(!db)return;lvOff.forEach(f=>{try{f&&f()}catch(e){}});
+ lvOff=[db.collection("scores").orderBy("xp","desc").limit(200).onSnapshot(sn=>{rows=sn.docs.map(x=>({id:x.id,...x.data()}));if(!fromCache(sn)){lbLive=true;lbRdErr=0}refresh()},e=>{lbRdErr=1;lastErr="read scores: "+errTxt(e)}),
+ rkQry().onSnapshot(sn=>{if(!fromCache(sn))setRk(sn)},e=>{rkRdErr=1;lastErr="read ranked: "+errTxt(e)})]}
 async function initBackend(){
  if(typeof claude!=="undefined"&&claude&&claude.use){try{const u=await claude.use("user"),d=await claude.use("db");if(u&&d){const i=await u.id();if(i)return{uid:i,db:d}}}catch(e){}}
  if(typeof claude!=="undefined")throw new Error("Sign in to Claude to use the shared leaderboard.");if(!FIREBASE_CONFIG)return null;const B="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
@@ -8981,7 +9095,8 @@ me=store.get("rh_me");authRec=store.get("rh_auth");lastDay=dayKey();const remd=a
 syncClock().then(()=>{lastDay=dayKey();rkVer++;if(authed&&!sess&&!gameRoot&&tab!="games")render()});
 const hadAuth=!!authRec,hadMe=!!me;
 (async()=>{try{
- let bk=null;try{bk=await initBackend()}catch(e){bootErr=errTxt(e);lastErr=bootErr;return}if(!bk){bootErr="no connection settings";return}uid=bk.uid;db=bk.db;
+ let bk=null;try{bk=await initBackend()}catch(e){bootErr=errTxt(e);lastErr=bootErr;return}if(!bk){bootErr="no connection settings";return}uid=bk.uid;db=bk.db;if(store.get("rh_fresh")&&await freshId())try{localStorage.removeItem("rh_fresh")}catch(e){}
+ try{Object.keys(localStorage).filter(k=>k.startsWith("rh_sv_")).forEach(k=>{const v=store.get(k);if(!v||now()-(v.t||0)>IDLE)localStorage.removeItem(k)})}catch(e){}   /* saves parked for over 30 days go too */
  let gone=0;
  /* 1) reconcile the score record: whichever copy was changed most recently wins */
  try{const snap=await tmo(db.doc("scores/"+uid).get());
@@ -9002,8 +9117,7 @@ const hadAuth=!!authRec,hadMe=!!me;
  if(dirty&&me)await save();
  if(rkLoc().dirty&&me)rkPush();
  /* 4) live boards (plus a 30s poll below in case the live connection is blocked) */
- db.collection("scores").orderBy("xp","desc").limit(200).onSnapshot(sn=>{rows=sn.docs.map(x=>({id:x.id,...x.data()}));if(!fromCache(sn)){lbLive=true;lbRdErr=0}refresh()},e=>{lbRdErr=1;lastErr="read scores: "+errTxt(e)});
- rkQry().onSnapshot(sn=>{if(!fromCache(sn))setRk(sn)},e=>{rkRdErr=1;lastErr="read ranked: "+errTxt(e)});
+ liveBoards();
  poll();setTimeout(sweep,6000);
 }catch(e){lbRdErr=1}finally{bootDone=true;if(remd&&authed&&me&&!sess&&!gameRoot){try{await adoptBest()}catch(e){}if(!sess&&!gameRoot)resumeMatch()}if(!sess&&!gameRoot){if(authed){if(tab!="games")render()}else if(!hadMe!=!me||(!hadAuth&&authRec)||(!hadMe&&me&&!authRec))if(![...document.querySelectorAll("#app input")].some(i=>i.value))render()}}})();
 /* housekeeping: new-day rollover, retry anything unsaved, refresh boards, re-check the clock */
