@@ -1047,7 +1047,7 @@ function ideas(){const c=el("div","card");c.append(el("h2",0,"💡 Suggestion bo
   all.forEach(x=>{const r=el("div");r.style.cssText="border-top:1px solid var(--bd);padding:8px 0";r.append(el("b",0,(x.name||"?")+" · "+new Date(x.t||0).toLocaleString()),el("div",0,x.text||""));const h=el("button","","Hide");h.style.cssText="padding:3px 10px;font-size:12px;margin-top:4px";h.onclick=()=>{hid[x.k]=1;store.set("rh_sughid",hid);render()};r.append(h);d.append(r)});
   app.append(d)}}
 function renamePage(){const c=el("div","card"),i=el("input"),m=el("div","mu"),b=el("button","","Save new name");i.placeholder="New username";i.maxLength=18;c.append(el("b",0,"Your username isn't allowed. Pick a new one."),i,m,b);app.append(c);
- b.onclick=async()=>{const n=i.value.trim();if(n.length<2||badName(n)){m.textContent="Pick a different username (2+ characters).";return}me.name=n;if(authRec){authRec.name=n;authRec.t=Date.now();store.set("rh_auth",authRec);if(db&&uid)try{await db.doc("data/users/"+uid+"/profile").set(authRec)}catch(e){}}const r=rkLoc();r.name=n;r.upd=now();r.dirty=1;store.set("rh_rk2",r);await save();rkPush();render()}}
+ b.onclick=async()=>{const n=i.value.trim();if(n.length<2||badName(n)){m.textContent="Pick a different username (2+ characters).";return}if(!db){m.textContent="Connect to the internet to pick a new name.";return}b.disabled=true;try{const d=await tmo(db.doc("accounts/"+acKey(n)).get()),q=await tmo(db.collection("scores").where("name","==",n).get());if(d.exists&&(!authRec||d.data().hash!==authRec.hash)||q.docs.some(x=>x.id!=uid)||rows.some(r=>acKey(r.name)==acKey(n)&&r.id!=uid)){m.textContent="That username is already taken.";b.disabled=false;return}}catch(e){m.textContent="Couldn't check that username. Try again in a moment.";b.disabled=false;return}me.name=n;if(authRec){authRec.name=n;authRec.t=Date.now();store.set("rh_auth",authRec);if(db&&uid)try{await db.doc("data/users/"+uid+"/profile").set(authRec)}catch(e){}}const r=rkLoc();r.name=n;r.upd=now();r.dirty=1;store.set("rh_rk2",r);pubAcct();await save();rkPush();render()}}
 /* ---------- background music: every tab, silent in games (quiet, gapless loops) ---------- */
 const MUSIC={quiz:"media/quiz.mp3"},LM_VOL=.06;
 /* music is off until the person turns it on */
@@ -1074,10 +1074,10 @@ document.addEventListener("touchmove",ev=>{if(ev.touches.length>1&&gameRoot)ev.p
 /* ---- log in from any device: usernames are published (salted hash only) so they can be found again ---- */
 const acKey=n=>String(n||"").trim().toLowerCase().replace(/[^a-z0-9 _.-]/g,"_").slice(0,40);
 function pubAcct(){if(!db||!uid||!authRec||!authRec.hash||!authRec.name)return;const r=db.doc("accounts/"+acKey(authRec.name));
- tmo(r.get()).then(d=>{if(!d.exists||d.data().uid==uid||d.data().hash==authRec.hash)return r.set({name:authRec.name,salt:authRec.salt,hash:authRec.hash,uid,t:now()})}).catch(()=>{})}
+ tmo(r.get()).then(d=>{if(!d.exists||!d.data().hash||d.data().hash==authRec.hash)return r.set({name:authRec.name,salt:authRec.salt,hash:authRec.hash,uid,t:now()})}).catch(()=>{})}
 function meFrom(x){return{name:x.name,ob:x.ob||undefined,year:x.year||7,xp:x.xp||0,correct:x.correct||0,answered:x.answered||0,progress:x.progress||0,unlock:x.unlock||0,av:x.av||undefined,q:x.q||undefined,sug:x.sug||undefined,t:Date.now()}}
 /* Sharing a device: switching account parks everything the last one had here (progress, game saves, groups) and brings back what the next one had */
-const DEVKEY=/^rh_(dev|snd|sens|music|swp|rem|padinv|fresh|gc_|sv_|wk_|rv_)/;
+const DEVKEY=/^rh_(lk|dev|snd|sens|music|swp|rem|padinv|fresh|gc_|sv_|wk_|rv_)/;
 function acPark(to){const L=localStorage,o={};Object.keys(L).filter(k=>k.startsWith("rh_")&&!DEVKEY.test(k)).forEach(k=>o[k]=L.getItem(k));Object.keys(o).forEach(k=>L.removeItem(k));
  if(authRec)try{const v={};Object.keys(o).forEach(k=>v[k=="rh_ex_"+uid?"rh_ex_":k]=o[k]);L.setItem("rh_sv_"+acKey(authRec.name),JSON.stringify({t:Date.now(),salt:authRec.salt,v}))}catch(e){Object.keys(o).forEach(k=>{try{L.setItem(k,o[k])}catch(x){}});return}
  const s=store.get("rh_sv_"+acKey(to.name));if(s&&s.v&&to.salt!=null&&s.salt===to.salt){L.removeItem("rh_sv_"+acKey(to.name));Object.keys(s.v).forEach(k=>{try{L.setItem(k,s.v[k])}catch(e){}})}}
@@ -1102,13 +1102,8 @@ async function cloudLogin(n,pw,msg){
   me=sc?meFrom(sc):{name:a.name,year:7,xp:0,correct:0,answered:0,progress:0,unlock:0};store.set("rh_me",me);
   try{await db.doc("data/users/"+uid+"/profile").set(authRec)}catch(e){}
   db.doc("accounts/"+k).set({name:a.name,salt:a.salt,hash:a.hash,uid,t:now()}).catch(()=>{});return true}
- /* no login record: maybe an account from an older version that is only on the leaderboard */
- const row=rows.find(r=>acKey(r.name)==k&&r.id!=uid);
- if(row){if(pw.length<4){msg.textContent="\""+row.name+"\" is from an older version and has no saved password. Type a new password (4+ characters) to claim it.";return false}
-  if(!await acSwitch({name:row.name})){msg.textContent="The connection dropped. Reload the page and log in again.";return false}
-  const salt=String(Math.random()).slice(2)+Date.now();authRec={name:row.name,salt,hash:await H(pw,salt),t:Date.now()};store.set("rh_auth",authRec);
-  me=meFrom(row);store.set("rh_me",me);try{await db.doc("data/users/"+uid+"/profile").set(authRec)}catch(e){}
-  db.doc("accounts/"+k).set({name:row.name,salt,hash:authRec.hash,uid,t:now()}).catch(()=>{});return true}
+ /* no login record, but the name is on the leaderboard: nobody can prove it is theirs from here, so it is never handed over */
+ if(rows.some(r=>acKey(r.name)==k&&r.id!=uid)){msg.textContent="\""+n+"\" has no password saved, so it can only be opened on the device it was made on.";return false}
  msg.textContent="No account called \""+n+"\" found.";return false}
 /* accounts nobody has logged in to for 30 days are deleted, with their data. Any player's visit does the clean-up, once a day, using the server's clock */
 const IDLE=30*864e5,wipeDev=()=>{try{Object.keys(localStorage).filter(k=>k.indexOf("rh_")==0&&k.indexOf("rh_sv_")!=0).forEach(k=>localStorage.removeItem(k))}catch(e){}};
@@ -1141,10 +1136,13 @@ function loginPage(){const legacy=!!(me&&me.name&&!authRec);   /* progress saved
  let y=legacy&&me.year>=7&&me.year<=11?me.year:7;if(mode=="new"){const yr=el("div","yrs");const bs=[7,8,9,10,11].map(v=>{const b=el("button",v==y?"on":"","Year "+v);b.onclick=()=>{y=v;bs.forEach(x=>x.classList.remove("on"));b.classList.add("on")};yr.append(b);return b});c.append(yr)}
  const msg=el("div","fb");msg.style.color="var(--bad)";const go=el("button","p w",mode=="login"?"Log in":"Create account");go.style.marginTop="12px";
  const rl=el("label"),rb=el("input");rb.type="checkbox";rb.checked=false;rb.style.cssText="width:24px;height:24px;margin:0;flex:none;accent-color:#ffe629";rl.style.cssText="display:flex;align-items:center;gap:10px;margin-top:14px;cursor:pointer";{const w=el("div");w.append(el("b",0,"Remember me"),el("div","mu","Stay logged in on this device. Leave it off on a shared or school computer."));rl.append(rb,w)}c.append(rl);
- const run=async()=>{const n=u.value.trim();msg.textContent="";if(mode=="login"&&(!n||!p.value)){msg.textContent="Type your username and password.";return}
+ const run=async()=>{const lk=store.get("rh_lk")||{n:0,t:0},left=Math.ceil((lk.t-Date.now())/1000);if(mode=="login"&&left>0){msg.textContent="Too many wrong passwords. Try again in "+Math.min(30,left)+" seconds.";return}await run_();if(mode!="login")return;if(authed)store.set("rh_lk",{n:0,t:0});else if(msg.textContent=="Wrong password."){const c=(lk.n||0)+1;store.set("rh_lk",c>=5?{n:0,t:Date.now()+3e4}:{n:c,t:0})}};
+ const run_=async()=>{const n=u.value.trim();msg.textContent="";if(mode=="login"&&(!n||!p.value)){msg.textContent="Type your username and password.";return}
   if(mode=="login"){
    if(!authRec||n.toLowerCase()!=String(authRec.name||"").toLowerCase()){go.disabled=true;go.textContent="Checking…";const ok=await cloudLogin(n,p.value,msg);go.disabled=false;go.textContent="Log in";if(!ok)return;authed=true;remSet(rb.checked);await adoptBest();render();resumeMatch();save();return}
-   if(!authRec.hash||authRec.salt==null){   /* damaged or very old record: let them set a password and keep going */
+   let onl=null;if(!authRec.hash||authRec.salt==null){if(!db){msg.textContent="Connect to the internet to open this account.";return}try{const d=await tmo(db.doc("accounts/"+acKey(n)).get());onl=d.exists&&d.data().hash?d.data():null}catch(e){msg.textContent="Couldn't check that account. Try again in a moment.";return}
+    if(onl&&await pwMatch(p.value,onl)==null){msg.textContent="Wrong password.";return}if(onl){authRec.salt=onl.salt;authRec.hash=onl.hash;authRec.t=Date.now();store.set("rh_auth",authRec)}}
+   if(!authRec.hash||authRec.salt==null){   /* damaged or very old record with no password anywhere: let them set one and keep going */
     if(p.value.length<4){msg.textContent="This old account has no saved password. Type a new one (4+ characters) to set it.";return}
     authRec.salt=String(Math.random()).slice(2)+Date.now();authRec.hash=await H(p.value,authRec.salt);authRec.t=Date.now();store.set("rh_auth",authRec);
     if(db&&uid)try{await db.doc("data/users/"+uid+"/profile").set(authRec)}catch(e){}}
@@ -1152,11 +1150,13 @@ function loginPage(){const legacy=!!(me&&me.name&&!authRec);   /* progress saved
    if(!me)me={name:authRec.name,year:7,xp:0,correct:0,answered:0,progress:0,unlock:0};else if(me.name!=authRec.name)me.name=authRec.name;   /* never wipe saved progress */
    authed=true;remSet(rb.checked);await adoptBest();render();resumeMatch();save();return}
   if(n.length<2||p.value.length<4){msg.textContent="Username needs 2+ characters and password 4+.";return}
-  const keep=!!(me&&String(me.name||"").toLowerCase()==n.toLowerCase());   /* claiming progress saved by an older version */
+  const mineNow=authRec&&authRec.hash&&acKey(authRec.name)==acKey(n),TAKEN="That username already has an account. Tap Log in at the top and use its password.";
+  if(mineNow||(store.get("rh_sv_"+acKey(n))||{}).salt!=null){msg.textContent=TAKEN;return}
+  const keep=!!(me&&!authRec&&String(me.name||"").toLowerCase()==n.toLowerCase());   /* claiming progress saved by an older version */
   if(!keep&&badName(n)){msg.textContent="Pick a different username. Keep it appropriate.";return}
   if(legacy&&!keep&&!confirm("This will replace the saved progress for "+me.name+" on this device. Carry on?"))return;
-  go.disabled=true;go.textContent="Creating…";for(let i=0;i<50&&!bootDone;i++)await new Promise(q=>setTimeout(q,200));if(db){try{const d=await tmo(db.doc("accounts/"+acKey(n)).get());if(d.exists&&!keep&&(d.data().uid!=uid||authRec&&acKey(authRec.name)!=acKey(n))){msg.textContent="That username is already taken. Pick another, or tap Log in at the top if it is yours.";go.disabled=false;go.textContent="Create account";return}}catch(e){}
-   if(!keep&&rows.some(r=>acKey(r.name)==acKey(n)&&r.id!=uid)){msg.textContent="That username already exists on the leaderboard. If it is yours, tap Log in at the top (it works for old accounts too). Otherwise pick another name.";go.disabled=false;go.textContent="Create account";return}}
+  go.disabled=true;go.textContent="Creating…";for(let i=0;i<50&&!bootDone;i++)await new Promise(q=>setTimeout(q,200));if(db){try{const d=await tmo(db.doc("accounts/"+acKey(n)).get());if(d.exists&&(d.data().hash||!keep)){msg.textContent=keep?TAKEN:"That username is already taken. Pick another, or tap Log in at the top if it is yours.";go.disabled=false;go.textContent="Create account";return}}catch(e){msg.textContent="Couldn't check that username. Try again in a moment.";go.disabled=false;go.textContent="Create account";return}
+   if(!keep&&rows.some(r=>acKey(r.name)==acKey(n)&&r.id!=uid)){msg.textContent="That username already exists on the leaderboard. If it is yours, tap Log in at the top. Otherwise pick another name.";go.disabled=false;go.textContent="Create account";return}}
   if(!keep&&!await acSwitch({name:n})){msg.textContent="The connection dropped. Reload the page and try again.";go.disabled=false;go.textContent="Create account";return}
   const salt=String(Math.random()).slice(2)+Date.now();authRec={name:n,salt,hash:await H(p.value,salt),t:Date.now()};store.set("rh_auth",authRec);
   if(db&&uid)try{await db.doc("data/users/"+uid+"/profile").set(authRec)}catch(e){}
