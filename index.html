@@ -66,7 +66,7 @@ body[data-s="Science"] .row.me{background:rgba(22,163,74,.13)}
 .kh.row{position:static;flex:none}.gm.kb .kh.row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;padding:8px 12px 12px}
 .gfs{align-items:center;justify-content:center;width:34px;height:32px;margin-left:8px;padding:0;border:0;border-radius:8px;background:rgba(15,18,40,.55);font-size:17px}
 .gm.kb button{cursor:pointer}.gm.kb .gbar>b{position:absolute;left:50%;transform:translateX(-50%)}.gm.kb .gscroll>.lv,.gm.kb>.btn{display:block}.gm.kb>.btn{margin:0 auto}
-@media(max-height:760px){.gm.kb .spv{width:120px!important;height:120px!important}}@media(max-height:500px){.spv{width:120px!important;height:120px!important}}
+@media(max-height:760px){.gm.kb .spv{width:108px!important;height:130px!important}}
 @media(min-width:800px){.gm.kb .gscroll>*{max-width:900px;margin-left:auto!important;margin-right:auto!important}.gm.kb .ov>div:not([style*=width]){max-width:1000px}
 .gm.kb .lv:not(:disabled):hover{filter:brightness(1.15)}.gm.kb .btn:not(:disabled):hover{filter:brightness(1.12)}
 .gm.kb .go{position:sticky;bottom:10px;z-index:3;width:420px!important}
@@ -8851,7 +8851,7 @@ function drawHook(c,x,y,a,s){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);
   const side=(k,title)=>{const card=el("div");card.style.cssText="flex:1;max-width:190px;background:rgba(255,255,255,.07);border-radius:14px;padding:8px;text-align:center";
    if(k=="b"){const s=document.createElement("select");s.style.cssText="width:100%;padding:6px;border-radius:8px;font-weight:800;background:#0f1f4a;color:#fde047;border:1px solid #2c4a8f";CN.forEach((n,i)=>{const o=document.createElement("option");o.value=String(i+1);o.textContent=n+" ("+LN[i]+")"+(won[i+1]?" ⭐":"");s.append(o)});s.value=String(cfg.b.lv);s.onchange=()=>{cfg.b.lv=+s.value;saveCfg()};card.append(s)}
    else{const nm=el("div","",title);nm.style.cssText="padding:6px;border-radius:8px;font-weight:800;background:#0f1f4a;color:#22d3ee;border:1px solid #2c4a8f";card.append(nm)}
-   const cv=document.createElement("canvas");cv.className="spv";cv.style.cssText="width:150px;height:150px;display:block;margin:4px auto";card.append(cv);prevs.push([cv,k,{f:null}]);
+   const cv=document.createElement("canvas");cv.className="spv";cv.style.cssText="width:150px;height:180px;display:block;margin:4px auto";card.append(cv);prevs.push([cv,k,{f:null}]);
    const br=el("div");br.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:6px";
    const mb=(txt,fn)=>{const b=el("button","",txt);b.style.cssText="padding:8px 4px;font-size:13px;font-weight:700;border-radius:10px";b.onclick=()=>{fn(b);saveCfg();refreshPrev()};br.append(b);return b};
    const lab=()=>{wb.textContent="⚔ "+cfg[k].w;hb.textContent="🎩 "+cfg[k].h;c1.style.borderBottom="5px solid "+cfg[k].c1;c2.style.borderBottom="5px solid "+cfg[k].c2};
@@ -8893,10 +8893,10 @@ function drawHook(c,x,y,a,s){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);
   const hint=el("div","","Hold the joystick to move, push up to jump, down to drop through blocks. Swipe the joystick to lunge and attack in that direction at the same time: guns, the Grapple and the Judgment Chain fire the way you flick. 💨 = dash. 🌊 = Kamehameha (Ki Blasts only, once per match, key H). 🍎 = Apple Bomb (Banana Sword only, once per match, key H): Romeo and Juliet are thrown at the CPU for 50 damage. 👊 = ORA barrage (Star Platinum only, once per match, key H): a flurry of spectral fists that deals 50 damage. Star Platinum throws fast short punches up close and one heavy long-reach punch from range. 🦖 = Dino Stampede (Dino Jaws only, once per match, key H): a herd of dinosaurs charges across the arena for 50 damage. Most weapons have a special effect that triggers automatically after a few hits (dots above your head count them; strong stuns need more hits, have a cooldown, and hits on a stunned enemy do not count): Ice Cream freezes, Paintbrush drops a crate, Guitar makes them dance, Hammer slams the ground and more. Lollipop has a heal ability button instead. Win 3 matches with Ki Blasts or Boxing Gloves to unlock their evolved weapons: Ultra Instinct Ki (dodges, hits harder) and Iron Mike Gloves (tough and fast). ⛓♥ = Heart Bind (Judgment Chain only, once per match, key H): deals exactly 50 damage. Keys: A/D, W, S, Space.");hint.style.cssText="text-align:center;color:#9fb6ee;font-size:12px;margin:8px 10px 24px";sc.append(hint);root.append(sc);
   let last=performance.now();
   const loopP=t=>{if(!alive)return;const dt=Math.min(.05,(t-last)/1000);last=t;
-   prevs.forEach(p=>{const cv=p[0],k=p[1],d=Math.min(window.devicePixelRatio||1,2);const w_=Math.round(150*d),h_=Math.round(150*d);if(cv.width!=w_||cv.height!=h_){cv.width=w_;cv.height=h_}const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,150,150);
+   prevs.forEach(p=>{const cv=p[0],k=p[1],d=Math.min(window.devicePixelRatio||1,2);const w_=Math.round(150*d),h_=Math.round(180*d);if(cv.width!=w_||cv.height!=h_){cv.width=w_;cv.height=h_}const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,150,180);
     let w=wOf(k);if(!w)w=WP[WN[Math.floor(t/1100)%WN.length]];
     if(!p[2].f||p[2].f.w!==w||p[2].f.c!==cfg[k].c1||p[2].f.oc!==cfg[k].c2||p[2].f.hat!==cfg[k].h){const o=mk(0,1,cfg[k],w,100,100,0);o.t=p[2].f?p[2].f.t:0;p[2].f=o}
-    const f=p[2].f;f.t+=dt;f.f=1;f.x=f.y=0;c.save();c.translate(36,142);c.scale(1.4,1.4);drawF(c,f);c.restore()});
+    const f=p[2].f;f.t=1.386+Math.sin(t/700)*.13;f.f=1;f.x=f.y=0;c.save();c.translate(75,170);c.scale(2.15,2.15);drawF(c,f);c.restore()});
    pr=requestAnimationFrame(loopP)};pr=requestAnimationFrame(loopP)}
  /* ---- match ---- */
  function play(rush,vs){rush=rush||0;vs=!!vs&&!rush;const rsm=mrz;mrz=null;if(rush==1)rushHp=100;if(rsm){rushHp=rsm.rushHp;cfg=rsm.cfg}stopAll();fixCfg();root.innerHTML="";root.style.background="#0f1530";const gb0=gbar("Stick Duelist");root.append(gb0);
