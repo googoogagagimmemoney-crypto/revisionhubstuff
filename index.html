@@ -44,8 +44,6 @@ body[data-s="Science"] .row.me{background:rgba(22,163,74,.13)}
 .hero{background:linear-gradient(135deg,var(--pr),#6d9bff);color:#fff;border-radius:18px;padding:26px 18px;margin:8px 0 12px;text-align:center}
 .hero h1{color:#fff;font-size:28px;margin:6px 0}.hero div{opacity:.92}.hero .em{font-size:40px}
 .pill{background:var(--pr);color:var(--prt);border-radius:20px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
-.gcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;margin:8px 0}
-.gcard .ic{font-size:34px;line-height:1;flex:none}.gcard b{display:block}
 .sync{font-size:13px;margin:6px 0}
 
 /* ---------- full-screen games ---------- */
@@ -226,9 +224,8 @@ background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 38px,transpa
 #app .hero h1{font-size:34px;animation:hb 2.4s ease-in-out infinite}
 @keyframes hb{50%{transform:skewX(-6deg) scale(1.04)}}
 #app .pill{background:var(--pr);color:var(--prt);border-radius:3px;font-family:"Lilita One",sans-serif;font-weight:400;transform:skewX(-10deg);padding:3px 10px}
-#app .topic,#app .gcard{text-align:left;text-transform:none;font-style:normal;transform:skewX(-3deg)}
-#app .topic:active,#app .gcard:active{transform:skewX(-3deg) translateY(4px)}
-#app .gcard .ic{filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+#app .topic{text-align:left;text-transform:none;font-style:normal;transform:skewX(-3deg)}
+#app .topic:active{transform:skewX(-3deg) translateY(4px)}
 #app .lr,#app .rk{background:#26389f;color:#fff;border:0;border-radius:4px;box-shadow:0 3px 0 #141d6b;transform:skewX(-4deg)}
 #app .lr .pl{font-family:"Lilita One",sans-serif;font-weight:400;color:var(--pr);font-size:20px}
 #app .lr:nth-child(1) .pl,#app .rk:nth-child(1) .n{color:#ffd23f;text-shadow:0 0 10px #ffb300}
@@ -311,15 +308,30 @@ body.pc #app>.side{position:fixed;left:0;top:0;bottom:0;width:290px;margin:0;bor
 .pc .side .top{flex-wrap:wrap;gap:12px}.pc .side .top>div:last-child{text-align:left!important}
 .pc.pm .side .tabs{flex-direction:column;overflow:visible;gap:9px;margin:16px 0}
 #app .side .tabs button{flex:none;width:100%;text-align:left;padding:10px 16px;font-size:15px}
-.pc #app>.gcard:has(+.card){width:calc(100% - 12px);min-height:0}
 .pc .side .hero{padding:26px 10px}#app .side .hero h1{font-size:28px}
 .pc .side .mu{margin:8px 0}
 .pc #app .grid{grid-template-columns:repeat(3,1fr);gap:14px}
-.pc #app>.gcard{display:inline-flex;width:calc(50% - 12px);margin:8px 6px;min-height:96px;vertical-align:top}
 .pc #app .q{font-size:28px;margin:10px 0 22px}.pc.qz #app>.card:not(.side){padding:28px}
 .pc #app .opt{display:inline-block;vertical-align:top;width:calc(50% - 16px);margin:8px;min-height:68px;font-size:20px}
 .pc .ppq{font-size:22px}.pc .chat{max-height:62vh}
 }
+/* games page */
+body.gpg{background:#15161a fixed!important}
+#app .gbar_{display:flex;align-items:center;gap:12px;margin:16px 0 12px}#app .gbar_ input{flex:1;min-width:0;height:42px;margin:0;padding:0 16px;border-radius:21px;border:1px solid #3a3d46;background:#22242b;color:#fff;font:600 16px Nunito,system-ui,sans-serif;-webkit-appearance:none;appearance:none}#app .gbar_ input::placeholder{color:#a9adb8}#app .gtl{flex:none;font-weight:800;font-size:14px;color:#c5c8d1}
+#app .gch{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 6px;padding:2px 14px 8px;scrollbar-width:none}#app .gch::-webkit-scrollbar,#app .gr_::-webkit-scrollbar{display:none}
+#app .gch button{flex:none;transform:none;box-shadow:none;border-radius:18px;min-height:36px;padding:7px 15px;background:#2a2d35;color:#fff;font:800 14px Nunito,system-ui,sans-serif;text-transform:none;letter-spacing:0}#app .gch button.on{background:#fff;color:#15161a}
+#app .gs{margin:14px 0 22px}#app .gs h2{font:800 20px/1.2 Nunito,system-ui,sans-serif;text-transform:none;text-shadow:none;letter-spacing:0;color:#fff;margin:0 0 10px}
+#app .gr_{display:flex;gap:12px;overflow-x:auto;margin:0 -14px;padding:3px 14px;scroll-padding:14px;scroll-snap-type:x proximity;scrollbar-width:none}#app .gr_ .gt{flex:0 0 128px;scroll-snap-align:start}#app .gg{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
+#app .gt{display:block;min-width:0;width:100%;padding:0;margin:0;background:none;box-shadow:none;transform:none;border-radius:14px;text-align:left;text-transform:none;letter-spacing:0;color:#fff;font:600 14px/1.25 Nunito,system-ui,sans-serif}#app .gt:active{transform:scale(.96)}#app .gt:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#app .gp{display:block;position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#2a2d35}#app .gp img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}@media(hover:hover){#app .gt:hover img{transform:scale(1.05)}}
+#app .gt b{display:block;font:800 15px/1.25 Nunito,system-ui,sans-serif;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#app .gk{display:block;color:#b3b7c2;font:700 13px/1.35 Nunito,system-ui,sans-serif}#app .gn{position:absolute;left:8px;top:8px;background:#fff;color:#15161a;border-radius:8px;padding:2px 8px;font:800 12px/1.5 Nunito,system-ui,sans-serif}
+#app .gno{color:#c5c8d1;font-weight:700;margin:26px 0}#app .gst{background:#22242b;border-radius:16px;padding:18px;margin:14px 0;color:#fff}#app .gst b{display:block;font-size:20px}#app .gst>span{display:block;margin:4px 0 12px;color:#c5c8d1;font-weight:700}
+#app .gclip{display:block;position:relative;width:100%;padding:0;margin:8px 0 46px;border-radius:16px;overflow:hidden;transform:none;box-shadow:none;background:#2a2d35;text-align:left;text-transform:none;letter-spacing:0;color:#fff}#app .gclip img{display:block;width:100%;aspect-ratio:2;object-fit:cover}#app .gclip div{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(transparent,rgba(10,10,20,.88))}#app .gclip b{display:block;font:800 18px Nunito,system-ui,sans-serif}#app .gclip span{font:700 14px Nunito,system-ui,sans-serif;color:#dfe1e8}
+#app .gsh{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.66);animation:gsf .16s}#app .gsc{position:relative;width:100%;max-width:520px;max-height:92vh;max-height:92dvh;overflow-y:auto;box-sizing:border-box;background:#22242b;color:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));animation:gsu .24s cubic-bezier(.2,.9,.3,1)}#app .gsh.q,#app .gsh.q .gsc{animation:none}@keyframes gsf{from{opacity:0}}@keyframes gsu{from{transform:translateY(60px)}}
+#app .gsc>img{display:block;width:100%;max-height:46vh;aspect-ratio:1;object-fit:cover;border-radius:14px}#app .gsi h2{font:800 24px/1.2 Nunito,system-ui,sans-serif;text-transform:none;text-shadow:none;letter-spacing:0;margin:14px 0 2px;color:#fff}#app .gsi p{margin:10px 0 16px;color:#dfe1e8;font-weight:600}
+#app .gpl{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin:0;border-radius:14px;transform:none;box-shadow:none;background:#16a34a;color:#fff;font:800 20px Nunito,system-ui,sans-serif;text-transform:none;letter-spacing:0;position:sticky;bottom:0}#app .gpl:active{transform:scale(.98);box-shadow:none}#app .gx{position:absolute;z-index:1;right:26px;top:26px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;display:grid;place-items:center;transform:none;box-shadow:none;background:rgba(15,16,20,.78);color:#fff}
+.pc #app .gr_{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible;margin:0;padding:0;gap:18px 16px}.pc #app .gg{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px 16px}.pc #app .gch{margin:0 0 6px;padding:2px 0 8px}.pc #app .gsh{align-items:center}.pc #app .gsc{border-radius:22px;max-width:420px}.pc #app .gclip{max-width:620px}
+@media(prefers-reduced-motion:reduce){#app .gsh,#app .gsh .gsc{animation:none}#app .gt img{transition:none}}
 </style>
 </head>
 <body>
@@ -1020,7 +1032,7 @@ function devBtn(){const b=el("button","dvs",dev=="pc"?"📱 Switch to phone layo
 function askDev(){const c=el("div","card"),h=el("h1",0,"Are you on a PC or a phone?");c.style.textAlign="center";c.append(h);
  [["pc","💻 PC or laptop"],["phone","📱 Phone or tablet"]].forEach(([k,l])=>{const b=el("button","dvb"+(k=="pc"?" p":""),l);b.onclick=()=>setDev(k);c.append(b)});
  c.append(el("div","mu","You can change this later at the bottom of your Profile."));app.append(c)}
-function render(){if(gameRoot)return;if(tab=="learn"&&authed&&!sess&&document.activeElement&&document.activeElement.dataset.ex)return;lmSync();clearInterval(gt);if(chatUnsub&&(tab!="chat"||!authed)){chatUnsub();chatUnsub=null}app.innerHTML="";document.body.dataset.s=authed?(sess?sess.tp.s:subj):"Maths";{const w=authed&&me?rwMap()[uid||"me"]:null;document.body.style.setProperty("--bg",w?w.b+"33":"");document.body.classList.toggle("rw",!!(w&&tab=="profile"));if(w){document.body.style.setProperty("--rwc",w.b);document.body.style.setProperty("--rwt",w.c)}}{const k=document.body.classList;k.toggle("pc",dev=="pc");k.toggle("qz",!!(authed&&sess));k.toggle("pm",!!(authed&&!sess&&!pp));k.remove("hs")}if(!dev)return askDev();if(!authed)return loginPage();if(me&&badName(me.name))return renamePage();if(sess)return quiz();if(pp)return ppView();
+function render(){if(gameRoot)return;if(tab=="learn"&&authed&&!sess&&document.activeElement&&document.activeElement.dataset.ex)return;lmSync();clearInterval(gt);if(chatUnsub&&(tab!="chat"||!authed)){chatUnsub();chatUnsub=null}app.innerHTML="";document.body.dataset.s=authed?(sess?sess.tp.s:subj):"Maths";{const w=authed&&me?rwMap()[uid||"me"]:null;document.body.style.setProperty("--bg",w?w.b+"33":"");document.body.classList.toggle("rw",!!(w&&tab=="profile"));if(w){document.body.style.setProperty("--rwc",w.b);document.body.style.setProperty("--rwt",w.c)}}{const k=document.body.classList;k.toggle("pc",dev=="pc");k.toggle("qz",!!(authed&&sess));k.toggle("gpg",!!(dev&&authed&&!sess&&!pp&&tab=="games"));k.toggle("pm",!!(authed&&!sess&&!pp));k.remove("hs")}if(!dev)return askDev();if(!authed)return loginPage();if(me&&badName(me.name))return renamePage();if(sess)return quiz();if(pp)return ppView();
  const sd=dev=="pc"?mkSide():app,top=el("div","top");const h=el("div");h.append(el("h1",0,"RevisionHub"),hiEl());const L=el("div","hdl");L.append(avEl(me.av,44,rwMap()[uid||"me"]),h);
  const r=el("div");r.style.textAlign="right";const lo=el("button","","Log out");lo.style.cssText="padding:4px 10px;margin-left:8px;font-size:13px";lo.onclick=()=>{remSet(0);authed=false;sess=null;render()};
  const sb=el("button","",musOn?"🎵":"🔇");sb.title=musOn?"Turn music off":"Turn music on";sb.style.cssText="padding:4px 9px;margin-left:8px;font-size:13px";sb.onclick=()=>{musOn=!musOn;store.set("rh_music",musOn);sb.textContent=musOn?"🎵":"🔇";sb.title=musOn?"Turn music off":"Turn music on";lmSync()};
@@ -2568,41 +2580,61 @@ function quiz(){const s=sess,N=s.n||10;const c=el("div","card"),sd=dev=="pc"?mkS
    if(!good&&s.q.tol&&!s.q.nr&&df<=(s.q.tol>.03?.15:.02)){s.q.nr=1;return say("So close! Check your rounding and try once more.")}finish(good,"Not quite. The answer is "+(s.q.as?s.q.as:Number.isInteger(s.q.a)?s.q.a:s.q.a.toFixed(s.q.tol>.03?1:2)));inp.disabled=true;chk.style.display="none"};
   chk.onclick=run;inp.onkeydown=e=>{if(e.key=="Enter")run()};c.append(chk);setTimeout(()=>inp.focus(),50)}
  sd.append(hb,hint);c.append(fb,nxt);const q=el("button","w","Quit session");q.style.marginTop="10px";q.onclick=async()=>{sess=null;await save();render()};sd.append(q);app.append(c)}
-function gamesMain(){const c=el("div","card"),left=(me.unlock||0)-Date.now();
- {const b=el("button","gcard"),t=el("div");t.append(el("b",0,"The RevisionHub clip"),el("span","mu","Tap to watch. Best with the sound on."));b.append(el("span","ic","🎬"),t);b.onclick=()=>openGame(showreel);app.append(b)}
- if(left<=0){c.append(el("b",0,"🔒 Games locked"),el("div","mu","Answer "+(UNLOCK_AT-(me.progress||0))+" more questions to unlock games for 12 hours."));const b=el("div","bar"),i=el("i");i.style.width=(me.progress||0)*100/UNLOCK_AT+"%";b.append(i);c.append(b);app.append(c);return}
- c.append(el("b",0,left>1e12?"🎮 Unlocked for good":"🎮 Unlocked · "+Math.floor(left/36e5)+"h "+Math.floor(left%36e5/6e4)+"m left"));app.append(c);
+/* ---------- games page: a For You feed of picture tiles. Tap one for its page, then Play. Pictures: media/thumbs/<game>.webp ---------- */
+const GPG={q:"",cat:"For You",open:null,sc:{}},GCATS=["For You","Racing","Action","Adventure","Build","Sports","Brain"],GCN={Racing:"Racing and running",Action:"Action",Adventure:"Adventure",Build:"Build and survive",Sports:"Sports",Brain:"Maths and brain"};
+/* id, category, name, about, the game */
+function gameList(){
  const chessWins=Object.keys(store.get("rh_chess")||{}).length;
  const duelWins=Object.keys((store.get("rh_duel")||{}).won||{}).length;
- [["🏁","Obby Creator","Build your own 3D obby, publish it, and race through everyone else's live. Beat your best time.",obby],
-  ["🗼","Troll Tower","Seven floors, no checkpoints, and other climbers who will try to knock you off."+((store.get("rh_troll")||{}).best?" Beaten!":""),troll],
-  ["🔦","Night Shift","Locked in school at night with something that isn't the caretaker. Find 5 keys and get out."+((store.get("rh_night")||{}).w?" Escaped: "+store.get("rh_night").w:""),nightshift],
-  ["🏎️","Drift Racing","6 wild maps, 7 rivals, items, boosts and hidden shortcuts. Race, win the cup or chase the leaderboard."+((store.get("rh_drift")||{}).wins?" Wins: "+store.get("rh_drift").wins:""),driftrace],
-  ["🐢","Shell Convoy","NEW! Drive a jeep full of turtles across the desert to the sea. Dodge mines, shoot down seagulls and hordes of snappers, and get your convoy home.",shellrun],
-  ["🗡️","Dungeon Run","NEW! Fight through 5 dungeons, beat the bosses and win better weapons, armour and skills."+((store.get("rh_dung")||{}).v==2?" Level "+store.get("rh_dung").lv:""),dungeon],
-  ["🏪","Corner Shop","REVAMPED! First person. Stock the shelves, open a bakery, freezer room and cafe, hire staff and decorate."+((store.get("rh_shop")||{}).own?" Unlocked: "+store.get("rh_shop").own.length:""),shopsim],
-  ["🏆","Last Pillar","NEW! First person. A random item every few seconds, build across, and be the last one standing. Spin for 16 classes."+((store.get("rh_stack")||{}).w?" Wins: "+store.get("rh_stack").w:""),pillars],
-  ["🏙️","Rooftop Runner","Dodge the trains, slide under barriers and run along the roofs. Power-ups, boards and missions. Best: "+((store.get("rh_roof")||{}).hi||0),rooftop],
-  ["🚽","Pengu's Toilet Defence","3D tower defence: run round the streets as Pengu and fight monster toilets. 8 squad members to place and upgrade, huge bosses, 3 maps, 15 waves, then endless. Maths questions pay bonus cash."+(Object.values(store.get("rh_td")||{}).some(r=>r.w)?" Best wave: "+Math.max(...Object.values(store.get("rh_td")).map(r=>r.w||0)):""),towerdef],
-  ["🚨","Fed Chaser","NEW LOOK! Swing round sharp turns, cut across open fields, and jump out to swap cars when you're boxed in. 3 characters and 14 vehicles. Best: "+((store.get("rh_fed")||{}).best||0),fedchase],
-  ["🧃","Grapple","Swing across the city on your drink. New city every day. Best: "+((store.get("rh_grap")||{}).m||0)+" m",grapple],
-  ["🎸","Rock Duel","1v1 times-tables race against a bot. 10 levels."+(duelWins?" Beaten: "+duelWins+"/10":""),duel],
-  ["🧱","Block Blast","Drag blocks onto the grid and clear lines. Best: "+(store.get("rh_bb")||0),blast],
-  ["🤺","Maths Duelist","Stickman sword fight: answer maths fast to strike. 10 levels."+((store.get("rh_sd")||0)?" Beaten: "+store.get("rh_sd")+"/10":""),duelist],
-  ["🧠","Memory Match","3 sizes. Find all the pairs in the fewest moves.",memory],
-  ["⚔️","Stick Duelist","Sword, axe, spear or hammer: duel a stickman bot. 6 levels, best of 3."+(Object.keys(store.get("rh_stick")||{}).length?" Beaten: "+Object.keys(store.get("rh_stick")).length+"/6":""),stick],
-  ["♟️","Chess","2-player or bot at 4 levels. Castling, en passant and promotion included."+(chessWins?" Beaten: "+chessWins+"/4":""),chess],
-  ["⚽","Head Football","1v1 bobblehead football vs a bot. Jump, kick and score in two 45 second halves. 3 levels."+(Object.keys((store.get("rh_hb")||{}).won||{}).length?" Beaten: "+Object.keys(store.get("rh_hb").won).length+"/3":""),headball],
-  ["🏀","Basketball","1v1 street hoops vs a bot. Shoot, dunk, steal and block. 90 seconds or first to 7/10/21. 4 levels."+(Object.keys((store.get("rh_bk")||{}).won||{}).length?" Beaten: "+Object.keys(store.get("rh_bk").won).length+"/4":""),hoops],
-  ["🏓","Ping Pong","First-person table tennis vs a bot. Move your paddle, return the ball, first to 7. 3 levels."+(Object.keys((store.get("rh_pp")||{won:{}}).won).length?" Beaten: "+Object.keys(store.get("rh_pp").won).length+"/3":""),pingpong],
-  ["🌍","Endless World","3D world that never ends: caves, weather, building, and dungeons locked with maths."+((store.get("rh_world")||{}).rel?" Relics: "+store.get("rh_world").rel:""),endless],
-  ["🧟","Pupils vs Zombies","3D zombie survival, solo or online with up to 3 friends: beat the final boss in round 7, then take the win or escape and play Infinite."+((store.get("rh_pvz")||{}).best?" Best: round "+store.get("rh_pvz").best:""),zombies],
-  ["🔫","1vs11 Shooter","3D voxel laser tag: 11 opponents, 6 weapons, 3 modes, 3 maps.",shooter11],
-  ["🏃","Super Stick Run","Geometry-Dash style: 7 vehicle modes (cube, ship, ball, UFO, wave, robot, spider), portals, orbs and pads. No checkpoints. 8 levels."+((store.get("rh_pf")||{}).max>1?" Reached: "+(store.get("rh_pf").max)+"/8":""),platformer],
-  ["🦠","Cell Defender","Biology shooter: blast germs, engulf them, choose upgrades and beat superbugs. Best: "+(store.get("rh_cell")||0),celld],
-  ["📐","Maths Battlegrounds","3D arena fighter: practise combos, blocking and dashing.",mbattle],
-  ["⚡","Tap Rush","Tap stars fast, dodge the bombs. Best: "+(store.get("rh_tap")||0),rush]].forEach(([ic,n,d,f])=>{
-  const b=el("button","gcard");const t=el("div");t.append(el("b",0,n),el("span","mu",d));b.append(el("span","ic",ic),t);b.onclick=()=>{if((me.unlock||0)<=Date.now()){toast("Your 12 hours are up. Answer more questions to unlock games again");return render()}openGame(f)};app.append(b)})}
+ return [["obby","Adventure","Obby Creator","Build your own 3D obby, publish it, and race through everyone else's live. Beat your best time.",obby],
+  ["troll","Adventure","Troll Tower","Seven floors, no checkpoints, and other climbers who will try to knock you off."+((store.get("rh_troll")||{}).best?" Beaten!":""),troll],
+  ["nightshift","Adventure","Night Shift","Locked in school at night with something that isn't the caretaker. Find 5 keys and get out."+((store.get("rh_night")||{}).w?" Escaped: "+store.get("rh_night").w:""),nightshift],
+  ["driftrace","Racing","Drift Racing","6 wild maps, 7 rivals, items, boosts and hidden shortcuts. Race, win the cup or chase the leaderboard."+((store.get("rh_drift")||{}).wins?" Wins: "+store.get("rh_drift").wins:""),driftrace],
+  ["shellrun","Action","Shell Convoy","NEW! Drive a jeep full of turtles across the desert to the sea. Dodge mines, shoot down seagulls and hordes of snappers, and get your convoy home.",shellrun],
+  ["dungeon","Adventure","Dungeon Run","NEW! Fight through 5 dungeons, beat the bosses and win better weapons, armour and skills."+((store.get("rh_dung")||{}).v==2?" Level "+store.get("rh_dung").lv:""),dungeon],
+  ["shopsim","Build","Corner Shop","REVAMPED! First person. Stock the shelves, open a bakery, freezer room and cafe, hire staff and decorate."+((store.get("rh_shop")||{}).own?" Unlocked: "+store.get("rh_shop").own.length:""),shopsim],
+  ["pillars","Action","Last Pillar","NEW! First person. A random item every few seconds, build across, and be the last one standing. Spin for 16 classes."+((store.get("rh_stack")||{}).w?" Wins: "+store.get("rh_stack").w:""),pillars],
+  ["rooftop","Racing","Rooftop Runner","Dodge the trains, slide under barriers and run along the roofs. Power-ups, boards and missions. Best: "+((store.get("rh_roof")||{}).hi||0),rooftop],
+  ["towerdef","Build","Pengu's Toilet Defence","3D tower defence: run round the streets as Pengu and fight monster toilets. 8 squad members to place and upgrade, huge bosses, 3 maps, 15 waves, then endless. Maths questions pay bonus cash."+(Object.values(store.get("rh_td")||{}).some(r=>r.w)?" Best wave: "+Math.max(...Object.values(store.get("rh_td")).map(r=>r.w||0)):""),towerdef],
+  ["fedchase","Racing","Fed Chaser","NEW LOOK! Swing round sharp turns, cut across open fields, and jump out to swap cars when you're boxed in. 3 characters and 14 vehicles. Best: "+((store.get("rh_fed")||{}).best||0),fedchase],
+  ["grapple","Racing","Grapple","Swing across the city on your drink. New city every day. Best: "+((store.get("rh_grap")||{}).m||0)+" m",grapple],
+  ["duel","Brain","Rock Duel","1v1 times-tables race against a bot. 10 levels."+(duelWins?" Beaten: "+duelWins+"/10":""),duel],
+  ["blast","Brain","Block Blast","Drag blocks onto the grid and clear lines. Best: "+(store.get("rh_bb")||0),blast],
+  ["duelist","Brain","Maths Duelist","Stickman sword fight: answer maths fast to strike. 10 levels."+((store.get("rh_sd")||0)?" Beaten: "+store.get("rh_sd")+"/10":""),duelist],
+  ["memory","Brain","Memory Match","3 sizes. Find all the pairs in the fewest moves.",memory],
+  ["stick","Action","Stick Duelist","Sword, axe, spear or hammer: duel a stickman bot. 6 levels, best of 3."+(Object.keys(store.get("rh_stick")||{}).length?" Beaten: "+Object.keys(store.get("rh_stick")).length+"/6":""),stick],
+  ["chess","Brain","Chess","2-player or bot at 4 levels. Castling, en passant and promotion included."+(chessWins?" Beaten: "+chessWins+"/4":""),chess],
+  ["headball","Sports","Head Football","1v1 bobblehead football vs a bot. Jump, kick and score in two 45 second halves. 3 levels."+(Object.keys((store.get("rh_hb")||{}).won||{}).length?" Beaten: "+Object.keys(store.get("rh_hb").won).length+"/3":""),headball],
+  ["hoops","Sports","Basketball","1v1 street hoops vs a bot. Shoot, dunk, steal and block. 90 seconds or first to 7/10/21. 4 levels."+(Object.keys((store.get("rh_bk")||{}).won||{}).length?" Beaten: "+Object.keys(store.get("rh_bk").won).length+"/4":""),hoops],
+  ["pingpong","Sports","Ping Pong","First-person table tennis vs a bot. Move your paddle, return the ball, first to 7. 3 levels."+(Object.keys((store.get("rh_pp")||{won:{}}).won).length?" Beaten: "+Object.keys(store.get("rh_pp").won).length+"/3":""),pingpong],
+  ["endless","Build","Endless World","3D world that never ends: caves, weather, building, and dungeons locked with maths."+((store.get("rh_world")||{}).rel?" Relics: "+store.get("rh_world").rel:""),endless],
+  ["zombies","Action","Pupils vs Zombies","3D zombie survival, solo or online with up to 3 friends: beat the final boss in round 7, then take the win or escape and play Infinite."+((store.get("rh_pvz")||{}).best?" Best: round "+store.get("rh_pvz").best:""),zombies],
+  ["shooter11","Action","1vs11 Shooter","3D voxel laser tag: 11 opponents, 6 weapons, 3 modes, 3 maps.",shooter11],
+  ["platformer","Racing","Super Stick Run","Geometry-Dash style: 7 vehicle modes (cube, ship, ball, UFO, wave, robot, spider), portals, orbs and pads. No checkpoints. 8 levels."+((store.get("rh_pf")||{}).max>1?" Reached: "+(store.get("rh_pf").max)+"/8":""),platformer],
+  ["celld","Action","Cell Defender","Biology shooter: blast germs, engulf them, choose upgrades and beat superbugs. Best: "+(store.get("rh_cell")||0),celld],
+  ["mbattle","Action","Maths Battlegrounds","3D arena fighter: practise combos, blocking and dashing.",mbattle],
+  ["rush","Brain","Tap Rush","Tap stars fast, dodge the bombs. Best: "+(store.get("rh_tap")||0),rush]].map(([id,cat,n,d,f])=>({id,cat,n,d:d.replace(/^(NEW!|NEW LOOK!|REVAMPED!) /,""),nw:/^(NEW|REVAMPED)/.test(d),f}))}
+function gamesMain(){const left=(me.unlock||0)-Date.now(),img=id=>{const i=el("img");i.src="media/thumbs/"+id+".webp";i.alt="";i.loading="lazy";i.decoding="async";i.draggable=false;return i};
+ const clip=()=>{const b=el("button","gclip"),t=el("div");t.append(el("b",0,"The RevisionHub clip"),el("span",0,"Tap to watch. Best with the sound on."));b.append(img("showreel"),t);b.onclick=()=>openGame(showreel);return b};
+ if(left<=0){const c=el("div","gst"),b=el("div","bar"),i=el("i");i.style.width=(me.progress||0)*100/UNLOCK_AT+"%";b.append(i);c.append(el("b",0,"Games locked"),el("span",0,"Answer "+(UNLOCK_AT-(me.progress||0))+" more questions to unlock games for 12 hours."),b);app.append(c,clip());return}
+ const all=gameList(),by=id=>all.find(g=>g.id==id),hist=store.get("rh_gplay")||{},rec=Object.keys(hist).filter(by).sort((a,b)=>hist[b].t-hist[a].t);
+ /* picks: kinds of game you play most, things you haven't tried, then new ones. The order shifts a little each day */
+ const like={};rec.forEach(id=>{const c=by(id).cat;like[c]=(like[c]||0)+Math.min(5,hist[id].n)});const top=Math.max(1,...Object.values(like)),day=Math.floor(Date.now()/864e5),
+  pts=g=>(like[g.cat]||0)/top*2+(hist[g.id]?0:1.2)+(g.nw?1:0)+[...g.id].reduce((a,c)=>(a*31+c.charCodeAt(0)+day*17)%997,7)/997;
+ const picks=all.filter(g=>!rec.slice(0,3).includes(g.id)).map(g=>[pts(g),g]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).slice(0,dev=="pc"?8:6);
+ const tile=g=>{const b=el("button","gt"),p=el("span","gp");p.append(img(g.id));if(g.nw&&!hist[g.id])p.append(el("i","gn","New"));b.append(p,el("b",0,g.n),el("span","gk",g.cat=="Brain"?"Maths and brain":g.cat));b.onclick=()=>sheet(g);return b};
+ const row=(k,t,l,c)=>{const s=el("section","gs"),r=el("div",c||"gr_");s.append(el("h2",0,t),r);l.forEach(g=>r.append(tile(g)));r.onscroll=()=>GPG.sc[k]=r.scrollLeft;requestAnimationFrame(()=>{if(GPG.sc[k])r.scrollLeft=GPG.sc[k]});return s};
+ const play=g=>{if((me.unlock||0)<=Date.now()){toast("Your 12 hours are up. Answer more questions to unlock games again");return render()}const h=store.get("rh_gplay")||{},o=h[g.id]||{n:0};h[g.id]={n:o.n+1,t:Date.now()};store.set("rh_gplay",h);GPG.open=null;openGame(g.f)};
+ function sheet(g,quiet){GPG.open=g.id;app.querySelector(".gsh")?.remove();const last=document.activeElement,o=el("div","gsh"+(quiet?" q":"")),c=el("div","gsc"),t=el("div","gsi"),p=el("button","gpl"),x=el("button","gx"),shut=()=>{GPG.open=null;o.remove();document.removeEventListener("keydown",key);if(last&&last.isConnected)last.focus({preventScroll:true})},key=e=>{if(!o.isConnected)return document.removeEventListener("keydown",key);if(e.key=="Escape")shut();else if(e.key=="Tab"){e.preventDefault();(document.activeElement==p?x:p).focus()}};
+  c.setAttribute("role","dialog");c.setAttribute("aria-modal","true");c.setAttribute("aria-label",g.n);x.setAttribute("aria-label","Close");x.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';p.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M6 3.6v16.8a1 1 0 0 0 1.5.9l14-8.4a1 1 0 0 0 0-1.8l-14-8.4a1 1 0 0 0-1.5.9z"/></svg>';p.append("Play");
+  t.append(el("h2",0,g.n),el("span","gk",GCN[g.cat]),el("p",0,g.d));c.append(x,img(g.id),t,p);o.append(c);o.onclick=e=>{if(e.target==o)shut()};x.onclick=shut;p.onclick=()=>play(g);document.addEventListener("keydown",key);app.append(o);if(!quiet)p.focus({preventScroll:true})}
+ const bar=el("div","gbar_"),q=el("input"),chips=el("div","gch"),body=el("div");q.type="search";q.placeholder="Search games";q.setAttribute("aria-label","Search games");q.value=GPG.q;q.autocomplete="off";
+ const fill=()=>{body.innerHTML="";const s=GPG.q.trim().toLowerCase();chips.querySelectorAll("button").forEach(b=>{const on=!s&&b.textContent==GPG.cat;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  if(s){const l=all.filter(g=>(g.n+" "+GCN[g.cat]+" "+g.d).toLowerCase().includes(s)).sort((a,b)=>b.n.toLowerCase().includes(s)-a.n.toLowerCase().includes(s));body.append(l.length?row("s","Results",l,"gg"):el("p","gno","No games match that. Try another word."));return}
+  if(GPG.cat!="For You"){body.append(row("c",GCN[GPG.cat],all.filter(g=>g.cat==GPG.cat),"gg"));return}
+  if(rec.length)body.append(row("r","Continue",rec.slice(0,8).map(by)));body.append(row("f","Recommended for you",picks,"gg"));GCATS.slice(1).forEach(c=>body.append(row(c,GCN[c],all.filter(g=>g.cat==c))));body.append(clip())};
+ GCATS.forEach(c=>{const b=el("button",0,c);b.onclick=()=>{GPG.cat=c;GPG.q=q.value="";fill()};chips.append(b)});q.oninput=()=>{GPG.q=q.value;fill()};
+ bar.append(q,el("span","gtl",left>1e12?"Unlocked for good":Math.floor(left/36e5)+"h "+Math.floor(left%36e5/6e4)+"m left"));app.append(bar,chips,body);fill();if(GPG.open&&by(GPG.open))sheet(by(GPG.open),1)}
 /* ---------- The clip: a 22 second film drawn live on the phone. Everything is worked out from the time, so it can be replayed, skipped or recorded ---------- */
 function showreel(root){
  root.style.background="#000";const cv=el("canvas");cv.style.cssText="position:absolute;inset:0;width:100%;height:100%;display:block";root.append(cv);
